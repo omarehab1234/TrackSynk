@@ -1,10 +1,20 @@
 package com.yourapp.model.entity;
 
+import java.math.BigDecimal;
+
 import com.yourapp.model.base.TenantBaseEntity;
+import com.yourapp.model.enums.KPIStatus;
 import com.yourapp.model.enums.KpiDirection;
 import com.yourapp.model.enums.KpiFrequency;
-import jakarta.persistence.*;
-import java.math.BigDecimal;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
 
 @Entity
 @Table(name = "kpis")
@@ -25,6 +35,10 @@ public class KPI extends TenantBaseEntity {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 30)
     private KpiFrequency frequency;
+    
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private KPIStatus kpiStatus = KPIStatus.ACTIVE;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 30)
@@ -34,8 +48,18 @@ public class KPI extends TenantBaseEntity {
     @JoinColumn(name = "objective_id", nullable = false)
     private Objective objective;
 
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "owner_id", nullable = false)
+    private User owner;
+
     public KPI() {}
 
+    public KPIStatus getStatus() {
+        return kpiStatus;
+    }
+    public void setStatus(KPIStatus kpiStatus) {
+        this.kpiStatus = kpiStatus;
+    }
     public String getName() { return name; }
     public void setName(String name) { this.name = name; }
     public String getDescription() { return description; }
@@ -50,4 +74,11 @@ public class KPI extends TenantBaseEntity {
     public void setDirection(KpiDirection direction) { this.direction = direction; }
     public Objective getObjective() { return objective; }
     public void setObjective(Objective objective) { this.objective = objective; }
+    public User getOwner() {
+    return owner;
+    }
+
+    public void setOwner(User owner) {
+        this.owner = owner;
+    }
 }

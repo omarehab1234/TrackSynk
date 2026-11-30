@@ -37,4 +37,7 @@ public interface KpiRepository extends JpaRepository<KPI, UUID> {
 
     // Used when deleting an objective, to check whether KPIs still depend on it
     boolean existsByTenantIdAndObjectiveId(UUID tenantId, UUID objectiveId);
+
+    List<KPI> findByTenantIdAndObjectiveIdAndStatus(UUID tenantId, UUID objectiveId, String status);
+    List<KPI> findByTenantIdAndObjectiveDepartmentId(UUID tenantId, UUID departmentId);
 }

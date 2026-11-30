@@ -24,6 +24,7 @@ import com.yourapp.model.enums.Role;
 import com.yourapp.security.CustomUserDetails;
 import com.yourapp.service.DepartmentService;
 import com.yourapp.service.ExecutiveService;
+import com.yourapp.service.ManagerDashboardService;
 import com.yourapp.service.TenantService;
 
 import jakarta.validation.Valid;
@@ -35,14 +36,17 @@ public class AdminDashboardController {
     private final TenantService tenantService;
     private final DepartmentService departmentService;
     private final ExecutiveService executiveService;
+    private final ManagerDashboardService managerDashboardService;
 
     public AdminDashboardController(
             TenantService tenantService,
             DepartmentService departmentService,
-            ExecutiveService executiveService) {
+            ExecutiveService executiveService,
+            ManagerDashboardService managerDashboardService) {
         this.tenantService = tenantService;
         this.departmentService = departmentService;
         this.executiveService = executiveService;
+        this.managerDashboardService = managerDashboardService;
     }
 
     public record ApproveJoinRequest(
@@ -89,7 +93,12 @@ public class AdminDashboardController {
         }
 
         if (Role.DEPARTMENT_MANAGER.name().equals(role)) {
-            return "company/DepartmentDashboard";
+            model.addAttribute(
+                    "dashboard",
+                    managerDashboardService.getDashboard()
+            );
+
+            return "company/ManagerDashboard";
         }
 
         if (Role.EMPLOYEE.name().equals(role)) {

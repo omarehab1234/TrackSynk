@@ -48,4 +48,8 @@ public interface ObjectiveRepository extends JpaRepository<Objective, UUID> {
 
     // Used when deleting a department, to check whether objectives still point to it
     boolean existsByTenantIdAndDepartmentId(UUID tenantId, UUID departmentId);
+
+    List<Objective> findByTenantIdAndDepartmentIdAndParentObjectiveIsNotNull(UUID tenantId,UUID departmentId);
+    
+    List<Objective> findByTenantIdAndDepartmentIdAndParentObjectiveIsNull(UUID tenantId,UUID departmentId);
 }
