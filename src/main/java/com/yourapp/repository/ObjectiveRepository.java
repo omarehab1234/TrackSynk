@@ -11,6 +11,7 @@ import org.springframework.data.repository.query.Param;
 
 import com.yourapp.model.entity.Objective;
 import com.yourapp.model.enums.ObjectiveStatus;
+import com.yourapp.model.enums.Role;
 
 // @Repository
 public interface ObjectiveRepository extends JpaRepository<Objective, UUID> {
@@ -53,5 +54,30 @@ public interface ObjectiveRepository extends JpaRepository<Objective, UUID> {
 
     List<Objective> findByTenantIdAndDepartmentIdAndParentObjectiveIsNotNull(UUID tenantId, UUID departmentId);
 
-    List<Objective> findByTenantIdAndDepartmentIdAndParentObjectiveIsNull(UUID tenantId, UUID departmentId);
+    List<Objective> findByTenantIdAndParentObjectiveIsNull(UUID tenantId);
+
+    @Query("""
+    SELECT DISTINCT o
+    FROM Objective o
+    JOIN Objective child ON child.parentObjective = o
+    WHERE o.tenantId = :tenantId
+      AND o.parentObjective IS NULL
+      AND child.department.id = :departmentId
+    """)
+    List<Objective> findAssignedCompanyObjectivesByDepartment(
+            @Param("tenantId") UUID tenantId,
+            @Param("departmentId") UUID departmentId
+    );
+    @Query("""
+    SELECT o
+    FROM Objective o
+    WHERE o.tenantId = :tenantId
+      AND o.department.id = :departmentId
+      AND o.createdBy.role = :role
+    """)
+    List<Objective> findDepartmentObjectivesByRole(
+            @Param("tenantId") UUID tenantId,
+            @Param("departmentId") UUID departmentId,
+            @Param("role") Role role
+    );
 }

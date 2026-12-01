@@ -2,12 +2,9 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
   <head>
     <meta charset="UTF-8" />
+    company-objectives
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta
-      th:if="${_csrf != null}"
-      name="_csrf"
-      th:content="${_csrf.token}"
-    />
+    <meta th:if="${_csrf != null}" name="_csrf" th:content="${_csrf.token}" />
     <meta
       th:if="${_csrf != null}"
       name="_csrf_header"
@@ -739,7 +736,10 @@
 
         <div class="workspace">
           Workspace ·
-          <span th:text="${dashboard != null ? dashboard.departmentName : 'Department'}">Department</span>
+          <span
+            th:text="${dashboard != null ? dashboard.departmentName : 'Department'}"
+            >Department</span
+          >
         </div>
 
         <nav class="nav">
@@ -825,8 +825,8 @@
             <div>
               <h1>Manager Dashboard</h1>
               <p>
-                Align your department with company strategy, manage
-                objectives, assign tasks, and track performance.
+                Align your department with company strategy, manage objectives,
+                assign tasks, and track performance.
               </p>
             </div>
 
@@ -938,9 +938,8 @@
             <div class="section-body">
               <div class="selected-note" id="selectedNote">
                 Selected company objective:
-                <strong id="selectedObjectiveName"></strong>. It will be
-                linked as the parent objective when you create a department
-                objective.
+                <strong id="selectedObjectiveName"></strong>. It will be linked
+                as the parent objective when you create a department objective.
               </div>
 
               <div class="objective-grid" id="companyObjectiveGrid">
@@ -1014,8 +1013,8 @@
               <div>
                 <h2>Department Objectives</h2>
                 <p>
-                  Objectives owned by your department and aligned with a
-                  company strategic objective.
+                  Objectives owned by your department and aligned with a company
+                  strategic objective.
                 </p>
               </div>
 
@@ -1057,10 +1056,7 @@
                         Objective title
                       </div>
 
-                      <div
-                        class="sub-cell"
-                        th:text="${objective.description}"
-                      >
+                      <div class="sub-cell" th:text="${objective.description}">
                         Objective description
                       </div>
                     </td>
@@ -1241,11 +1237,30 @@
                           aria-label="Modify task status"
                           onchange="onRowStatusChange(this)"
                         >
-                          <option value="TODO" th:selected="${st == 'TODO'}">TODO</option>
-                          <option value="IN_PROGRESS" th:selected="${st == 'IN_PROGRESS'}">IN_PROGRESS</option>
-                          <option value="BLOCKED" th:selected="${st == 'BLOCKED'}">BLOCKED</option>
-                          <option value="DONE" th:selected="${st == 'DONE'}">DONE</option>
-                          <option value="CANCELLED" th:selected="${st == 'CANCELLED'}">CANCELLED</option>
+                          <option value="TODO" th:selected="${st == 'TODO'}">
+                            TODO
+                          </option>
+                          <option
+                            value="IN_PROGRESS"
+                            th:selected="${st == 'IN_PROGRESS'}"
+                          >
+                            IN_PROGRESS
+                          </option>
+                          <option
+                            value="BLOCKED"
+                            th:selected="${st == 'BLOCKED'}"
+                          >
+                            BLOCKED
+                          </option>
+                          <option value="DONE" th:selected="${st == 'DONE'}">
+                            DONE
+                          </option>
+                          <option
+                            value="CANCELLED"
+                            th:selected="${st == 'CANCELLED'}"
+                          >
+                            CANCELLED
+                          </option>
                         </select>
                       </div>
                     </td>
@@ -1329,8 +1344,12 @@
                         </td>
 
                         <td th:switch="${kpi.direction}">
-                          <span th:case="'HIGHER_IS_BETTER'">Increase &#8593;</span>
-                          <span th:case="'LOWER_IS_BETTER'">Decrease &#8595;</span>
+                          <span th:case="'HIGHER_IS_BETTER'"
+                            >Increase &#8593;</span
+                          >
+                          <span th:case="'LOWER_IS_BETTER'"
+                            >Decrease &#8595;</span
+                          >
                           <span th:case="*" th:text="${kpi.direction}"></span>
                         </td>
 
@@ -1353,13 +1372,15 @@
                 <aside class="side-card">
                   <h3>KPI Alignment</h3>
                   <p>
-                    Keep department metrics tied to clear targets and accountable
-                    owners.
+                    Keep department metrics tied to clear targets and
+                    accountable owners.
                   </p>
                   <ul>
                     <li>Link KPIs to active department objectives.</li>
                     <li>Assign clear owners for regular updates.</li>
-                    <li>Every department task must link to a department KPI.</li>
+                    <li>
+                      Every department task must link to a department KPI.
+                    </li>
                   </ul>
                 </aside>
               </div>
@@ -1401,9 +1422,7 @@
 
                     <small th:text="${member.role}"> Employee </small>
 
-                    <small th:text="${member.email}">
-                      email@example.com
-                    </small>
+                    <small th:text="${member.email}"> email@example.com </small>
                   </div>
                 </div>
 
@@ -1459,7 +1478,12 @@
 
               <div class="field">
                 <label for="objStartDate">Start Date *</label>
-                <input id="objStartDate" name="startDate" type="date" required />
+                <input
+                  id="objStartDate"
+                  name="startDate"
+                  type="date"
+                  required
+                />
               </div>
 
               <div class="field">
@@ -1578,19 +1602,15 @@
                   </span>
                 </div>
 
-                <select
-                  id="taskAssignees"
-                  name="assigneeIds"
-                  multiple
-                  required
-                >
-                  <option
-                    th:if="${dashboard != null}"
-                    th:each="member : ${dashboard.teamMembers}"
-                    th:if="${member.role == 'EMPLOYEE'}"
-                    th:value="${member.id}"
-                    th:text="|${member.name} (${member.email})|"
-                  ></option>
+                <select id="taskAssignees" name="assigneeIds" multiple required>
+                  <th:block th:if="${dashboard != null}">
+                    <option
+                      th:each="member : ${dashboard.teamMembers}"
+                      th:if="${member.role == 'EMPLOYEE'}"
+                      th:value="${member.id}"
+                      th:text="|${member.name} (${member.email})|"
+                    ></option>
+                  </th:block>
                 </select>
                 <span class="hint">
                   Hold Ctrl / Cmd (or drag) to select one or more employees in
@@ -1626,11 +1646,7 @@
       <div class="modal">
         <div class="modal-head">
           <h2>Configure Department KPI</h2>
-          <button
-            type="button"
-            class="close"
-            onclick="closeModal('kpiModal')"
-          >
+          <button type="button" class="close" onclick="closeModal('kpiModal')">
             ×
           </button>
         </div>
@@ -1712,27 +1728,43 @@
     <div class="toast" id="toast"></div>
 
     <script>
-      const TASK_STATUSES = ["TODO", "IN_PROGRESS", "BLOCKED", "DONE", "CANCELLED"];
+      const TASK_STATUSES = [
+        "TODO",
+        "IN_PROGRESS",
+        "BLOCKED",
+        "DONE",
+        "CANCELLED",
+      ];
 
       function getCsrfHeaders() {
         const tokenMeta = document.querySelector('meta[name="_csrf"]');
         const headerMeta = document.querySelector('meta[name="_csrf_header"]');
         const token = tokenMeta ? tokenMeta.getAttribute("content") : "";
-        const header = headerMeta ? headerMeta.getAttribute("content") : "X-CSRF-TOKEN";
+        const header = headerMeta
+          ? headerMeta.getAttribute("content")
+          : "X-CSRF-TOKEN";
         return token ? { [header || "X-CSRF-TOKEN"]: token } : {};
       }
 
       function initRowSnapshots() {
-        document.querySelectorAll("#tasksTableBody tr[data-task-id]").forEach((row) => {
-          const kpiSelect = row.querySelector(".row-kpi-select");
-          const statusSelect = row.querySelector(".row-status-select");
-          if (kpiSelect && !kpiSelect.getAttribute("data-prev-kpi-id")) {
-            kpiSelect.setAttribute("data-prev-kpi-id", kpiSelect.value || "");
-          }
-          if (statusSelect && !statusSelect.getAttribute("data-prev-status")) {
-            statusSelect.setAttribute("data-prev-status", (statusSelect.value || "TODO").toUpperCase());
-          }
-        });
+        document
+          .querySelectorAll("#tasksTableBody tr[data-task-id]")
+          .forEach((row) => {
+            const kpiSelect = row.querySelector(".row-kpi-select");
+            const statusSelect = row.querySelector(".row-status-select");
+            if (kpiSelect && !kpiSelect.getAttribute("data-prev-kpi-id")) {
+              kpiSelect.setAttribute("data-prev-kpi-id", kpiSelect.value || "");
+            }
+            if (
+              statusSelect &&
+              !statusSelect.getAttribute("data-prev-status")
+            ) {
+              statusSelect.setAttribute(
+                "data-prev-status",
+                (statusSelect.value || "TODO").toUpperCase(),
+              );
+            }
+          });
       }
 
       document.addEventListener("DOMContentLoaded", initRowSnapshots);
@@ -1811,7 +1843,7 @@
         const date = new Date(
           Number(parts[0]),
           Number(parts[1]) - 1,
-          Number(parts[2])
+          Number(parts[2]),
         );
         if (Number.isNaN(date.getTime())) return isoDate;
         return date.toLocaleDateString("en-GB", {
@@ -1858,7 +1890,8 @@
         }
 
         const kpiName =
-          selectEl.options[selectEl.selectedIndex]?.textContent?.trim() || "KPI";
+          selectEl.options[selectEl.selectedIndex]?.textContent?.trim() ||
+          "KPI";
         const taskTitle = row
           ? row.querySelector(".primary-cell")?.textContent?.trim() || "Task"
           : "Task";
@@ -1870,35 +1903,42 @@
           return;
         }
 
-        const statusSelect = row ? row.querySelector(".row-status-select") : null;
-        const dueDateAttr = row ? row.getAttribute("data-due-date") || null : null;
+        const statusSelect = row
+          ? row.querySelector(".row-status-select")
+          : null;
+        const dueDateAttr = row
+          ? row.getAttribute("data-due-date") || null
+          : null;
         const currentStatus = statusSelect
           ? (statusSelect.value || "TODO").toUpperCase()
           : "TODO";
 
         selectEl.disabled = true;
         try {
-          const response = await fetch(`/manager/tasks/api/${encodeURIComponent(taskId)}`, {
-            method: "PUT",
-            headers: {
-              "Content-Type": "application/json",
-              ...getCsrfHeaders(),
+          const response = await fetch(
+            `/manager/tasks/api/${encodeURIComponent(taskId)}`,
+            {
+              method: "PUT",
+              headers: {
+                "Content-Type": "application/json",
+                ...getCsrfHeaders(),
+              },
+              body: JSON.stringify({
+                title: taskTitle,
+                description: null,
+                kpiId: selectedKpiId,
+                dueDate: dueDateAttr,
+                status: currentStatus,
+              }),
             },
-            body: JSON.stringify({
-              title: taskTitle,
-              description: null,
-              kpiId: selectedKpiId,
-              dueDate: dueDateAttr,
-              status: currentStatus,
-            }),
-          });
+          );
 
           if (!response.ok) {
             if (prevKpiId) selectEl.value = prevKpiId;
             if (label) label.textContent = prevLabelText;
             const msg = await extractErrorMessage(
               response,
-              `Failed to update KPI for "${taskTitle}".`
+              `Failed to update KPI for "${taskTitle}".`,
             );
             showToast(msg);
             return;
@@ -1929,7 +1969,9 @@
         const prevStatus = selectEl.getAttribute("data-prev-status") || "TODO";
 
         if (kpiSelect && !kpiSelect.value) {
-          showToast("Task must have a valid department KPI before updating status.");
+          showToast(
+            "Task must have a valid department KPI before updating status.",
+          );
           selectEl.value = prevStatus;
           return;
         }
@@ -1961,14 +2003,14 @@
                 ...getCsrfHeaders(),
               },
               body: JSON.stringify({ status: newStatus }),
-            }
+            },
           );
 
           if (!response.ok) {
             selectEl.value = prevStatus;
             const msg = await extractErrorMessage(
               response,
-              `Failed to update status for "${taskTitle}".`
+              `Failed to update status for "${taskTitle}".`,
             );
             showToast(msg);
             return;
@@ -2017,7 +2059,7 @@
                   const name = person.name || person.fullName || "Employee";
                   const initial = name.trim().charAt(0).toUpperCase() || "E";
                   return `<span class="assignee-chip"><span class="mini-av">${escapeText(
-                    initial
+                    initial,
                   )}</span><span>${escapeText(name)}</span></span>`;
                 })
                 .join("")}</div>`
@@ -2028,7 +2070,7 @@
             (k) =>
               `<option value="${escapeText(k.id)}"${
                 String(k.id) === String(kpiId) ? " selected" : ""
-              }>${escapeText(k.name)}</option>`
+              }>${escapeText(k.name)}</option>`,
           )
           .join("");
 
@@ -2036,7 +2078,7 @@
           (st) =>
             `<option value="${escapeText(st)}"${
               st === normalizedStatus ? " selected" : ""
-            }>${escapeText(st)}</option>`
+            }>${escapeText(st)}</option>`,
         ).join("");
 
         const tr = document.createElement("tr");
@@ -2073,7 +2115,7 @@
           <td>
             <div class="status-control">
               <span class="pill task-status-pill ${statusPillClass(
-                normalizedStatus
+                normalizedStatus,
               ).replace(/^pill\s*/, "")}">${escapeText(normalizedStatus)}</span>
               <select
                 class="row-select row-status-select"
@@ -2105,7 +2147,8 @@
           kpiSelect && kpiSelect.selectedIndex >= 0
             ? kpiSelect.options[kpiSelect.selectedIndex].textContent.trim()
             : "";
-        const dueDate = dueDateInput && dueDateInput.value ? dueDateInput.value : null;
+        const dueDate =
+          dueDateInput && dueDateInput.value ? dueDateInput.value : null;
 
         const selectedOptions = assigneeSelect
           ? Array.from(assigneeSelect.selectedOptions)
@@ -2131,7 +2174,9 @@
           return { id: opt.value, name: nameOnly || rawLabel };
         });
 
-        const submitBtn = event.submitter || event.target.querySelector('button[type="submit"]');
+        const submitBtn =
+          event.submitter ||
+          event.target.querySelector('button[type="submit"]');
         if (submitBtn) submitBtn.disabled = true;
 
         try {
@@ -2153,7 +2198,7 @@
           if (!response.ok) {
             const msg = await extractErrorMessage(
               response,
-              "Failed to assign task."
+              "Failed to assign task.",
             );
             showToast(msg);
             return;
@@ -2179,7 +2224,7 @@
           showToast(
             `Task "${created.title || title}" linked to KPI "${
               created.kpiName || kpiName
-            }" with status ${created.status || "TODO"}.`
+            }" with status ${created.status || "TODO"}.`,
           );
         } catch (_) {
           showToast("Network error while assigning task.");
@@ -2211,7 +2256,9 @@
           return;
         }
 
-        const submitBtn = event.submitter || event.target.querySelector('button[type="submit"]');
+        const submitBtn =
+          event.submitter ||
+          event.target.querySelector('button[type="submit"]');
         if (submitBtn) submitBtn.disabled = true;
 
         try {
@@ -2233,7 +2280,7 @@
           if (!response.ok) {
             const msg = await extractErrorMessage(
               response,
-              "Failed to create department objective."
+              "Failed to create department objective.",
             );
             showToast(msg);
             return;
@@ -2254,15 +2301,26 @@
         }
       }
 
-      function appendKpiRow({ id, name, objectiveName, ownerName, targetValue, direction, status }) {
+      function appendKpiRow({
+        id,
+        name,
+        objectiveName,
+        ownerName,
+        targetValue,
+        direction,
+        status,
+      }) {
         const tbody = document.querySelector("#kpiTable tbody");
         if (!tbody) return;
 
-        const emptyRow = tbody.querySelector("tr td.empty-state")?.closest("tr");
+        const emptyRow = tbody
+          .querySelector("tr td.empty-state")
+          ?.closest("tr");
         if (emptyRow) emptyRow.remove();
 
         const normalizedStatus = (status || "ACTIVE").toUpperCase();
-        const pillClass = normalizedStatus === "ACTIVE" ? "pill ontrack" : "pill behind";
+        const pillClass =
+          normalizedStatus === "ACTIVE" ? "pill ontrack" : "pill behind";
 
         let dirHtml = escapeText(direction || "");
         if (direction === "HIGHER_IS_BETTER") dirHtml = "Increase &#8593;";
@@ -2287,14 +2345,20 @@
         const name = document.getElementById("kpiName")?.value.trim() || "";
         const targetRaw = document.getElementById("kpiTarget")?.value || "";
         const unit = document.getElementById("kpiUnit")?.value.trim() || "";
-        const direction = document.getElementById("kpiDirection")?.value || "HIGHER_IS_BETTER";
-        const objectiveId = document.getElementById("kpiObjectiveId")?.value || "";
+        const direction =
+          document.getElementById("kpiDirection")?.value || "HIGHER_IS_BETTER";
+        const objectiveId =
+          document.getElementById("kpiObjectiveId")?.value || "";
 
         if (!name) {
           showToast("Please enter a KPI name.");
           return;
         }
-        if (targetRaw === "" || Number.isNaN(Number(targetRaw)) || Number(targetRaw) < 0) {
+        if (
+          targetRaw === "" ||
+          Number.isNaN(Number(targetRaw)) ||
+          Number(targetRaw) < 0
+        ) {
           showToast("Please enter a valid non-negative target value.");
           return;
         }
@@ -2307,7 +2371,9 @@
           return;
         }
 
-        const submitBtn = event.submitter || event.target.querySelector('button[type="submit"]');
+        const submitBtn =
+          event.submitter ||
+          event.target.querySelector('button[type="submit"]');
         if (submitBtn) submitBtn.disabled = true;
 
         try {
@@ -2330,7 +2396,10 @@
           });
 
           if (!response.ok) {
-            const msg = await extractErrorMessage(response, "Failed to save KPI.");
+            const msg = await extractErrorMessage(
+              response,
+              "Failed to save KPI.",
+            );
             showToast(msg);
             return;
           }
@@ -2347,7 +2416,8 @@
             name: created.name || name,
             objectiveName: created.objectiveName || fallbackObjName,
             ownerName: created.ownerName,
-            targetValue: created.targetValue != null ? created.targetValue : targetRaw,
+            targetValue:
+              created.targetValue != null ? created.targetValue : targetRaw,
             direction: created.direction || direction,
             status: created.status || "ACTIVE",
           });
@@ -2355,7 +2425,7 @@
           const taskKpiSelect = document.getElementById("taskKpiId");
           if (taskKpiSelect && created.id) {
             const exists = Array.from(taskKpiSelect.options).some(
-              (o) => String(o.value) === String(created.id)
+              (o) => String(o.value) === String(created.id),
             );
             if (!exists) {
               const opt = document.createElement("option");
@@ -2366,17 +2436,19 @@
           }
 
           if (created.id) {
-            document.querySelectorAll("#tasksTableBody select.row-kpi-select").forEach((sel) => {
-              const alreadyPresent = Array.from(sel.options).some(
-                (o) => String(o.value) === String(created.id)
-              );
-              if (!alreadyPresent) {
-                const rowOpt = document.createElement("option");
-                rowOpt.value = created.id;
-                rowOpt.textContent = created.name || name;
-                sel.appendChild(rowOpt);
-              }
-            });
+            document
+              .querySelectorAll("#tasksTableBody select.row-kpi-select")
+              .forEach((sel) => {
+                const alreadyPresent = Array.from(sel.options).some(
+                  (o) => String(o.value) === String(created.id),
+                );
+                if (!alreadyPresent) {
+                  const rowOpt = document.createElement("option");
+                  rowOpt.value = created.id;
+                  rowOpt.textContent = created.name || name;
+                  sel.appendChild(rowOpt);
+                }
+              });
           }
 
           document.getElementById("kpiForm")?.reset();

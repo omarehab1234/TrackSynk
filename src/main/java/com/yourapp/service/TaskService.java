@@ -198,10 +198,10 @@ public class TaskService {
     public ManagerTaskDTO toManagerTaskDTO(Task task) {
         KPI kpi = task.getKpi();
         List<TaskAssigneeDTO> assignees = task.getAssignedUsers().stream()
-                .map(u -> new TaskAssigneeDTO(u.getId(), u.getName(), u.getEmail()))
+                .map(u -> new TaskAssigneeDTO(u.getId(), u.getFirstName(), u.getEmail()))
                 .toList();
 
-        String createdByName = task.getCreatedBy() != null ? task.getCreatedBy().getName() : null;
+        String createdByName = task.getCreatedBy() != null ? task.getCreatedBy().getFirstName() : null;
 
         return new ManagerTaskDTO(
                 task.getId(),

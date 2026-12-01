@@ -329,21 +329,24 @@ public class ManagerDashboardService {
 
     private List<Objective> getCompanyObjectives(UUID tenantId, UUID departmentId) {
         return objectiveRepository
-                .findByTenantIdAndDepartmentIdAndParentObjectiveIsNull(
+                .findAssignedCompanyObjectivesByDepartment(
                         tenantId,
                         departmentId
                 );
     }
 
-    private List<Objective> getDepartmentObjectives(
-            UUID tenantId,
-            UUID departmentId) {
-        return objectiveRepository
-                .findByTenantIdAndDepartmentIdAndParentObjectiveIsNotNull(
-                        tenantId,
-                        departmentId
-                );
-    }
+        private List<Objective> getDepartmentObjectives(
+                UUID tenantId,
+                UUID departmentId) {
+        if (departmentId == null) {
+                return List.of();
+        }
+                return objectiveRepository.findDepartmentObjectivesByRole(
+                tenantId,
+                departmentId,
+                Role.DEPARTMENT_MANAGER
+        );
+        }
 
     private List<Task> getDepartmentTasks(
             UUID tenantId,
