@@ -1,8 +1,18 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      th:if="${_csrf != null}"
+      name="_csrf"
+      th:content="${_csrf.token}"
+    />
+    <meta
+      th:if="${_csrf != null}"
+      name="_csrf_header"
+      th:content="${_csrf.headerName}"
+    />
     <title>TrackSynk | Manager Dashboard</title>
     <style>
       :root {
@@ -126,6 +136,7 @@
         display: grid;
         place-items: center;
         font-weight: 800;
+        flex-shrink: 0;
       }
       .main {
         flex: 1;
@@ -170,6 +181,7 @@
         align-items: flex-start;
         gap: 20px;
         margin-bottom: 25px;
+        flex-wrap: wrap;
       }
       .welcome h1 {
         font-size: 26px;
@@ -179,6 +191,11 @@
       .welcome p {
         margin: 0;
         color: var(--muted);
+      }
+      .header-actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
       }
       .btn {
         border: 0;
@@ -201,10 +218,16 @@
         background: #f1f4fa;
         color: #35415a;
       }
+      .btn-light:hover {
+        background: #e5ebf5;
+      }
       .btn-outline {
         background: white;
         border: 1px solid var(--line);
         color: #35415a;
+      }
+      .btn-outline:hover {
+        background: #f8fafc;
       }
       .btn-sm {
         padding: 7px 10px;
@@ -250,10 +273,6 @@
         font-size: 11px;
         color: var(--muted);
       }
-      .stat-foot .up {
-        color: var(--green);
-        font-weight: 650;
-      }
       .section {
         background: white;
         border: 1px solid var(--line);
@@ -269,6 +288,7 @@
         align-items: center;
         gap: 12px;
         border-bottom: 1px solid var(--line);
+        flex-wrap: wrap;
       }
       .section-head h2 {
         font-size: 16px;
@@ -309,22 +329,11 @@
         background: #f1f3f8;
         color: #647087;
         white-space: nowrap;
+        display: inline-block;
       }
       .tag.blue {
         background: var(--blue-soft);
         color: var(--blue);
-      }
-      .tag.green {
-        background: var(--green-soft);
-        color: var(--green);
-      }
-      .tag.amber {
-        background: var(--amber-soft);
-        color: var(--amber);
-      }
-      .tag.red {
-        background: var(--red-soft);
-        color: var(--red);
       }
       .company-objective h3 {
         font-size: 14px;
@@ -341,18 +350,6 @@
         justify-content: space-between;
         font-size: 11px;
         color: var(--muted);
-      }
-      .progress {
-        height: 6px;
-        background: #edf0f5;
-        border-radius: 10px;
-        overflow: hidden;
-      }
-      .progress span {
-        display: block;
-        height: 100%;
-        background: var(--blue);
-        border-radius: 10px;
       }
       .selected-note {
         display: none;
@@ -391,6 +388,7 @@
         border-bottom: 1px solid #eef1f5;
         font-size: 12px;
         color: #465168;
+        vertical-align: middle;
       }
       tbody tr:last-child td {
         border-bottom: 0;
@@ -403,22 +401,65 @@
         font-size: 11px;
         color: var(--muted);
         margin-top: 3px;
+        white-space: normal;
+        max-width: 340px;
       }
-      .owner {
+      .assignee-chips {
         display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        max-width: 280px;
+        white-space: normal;
+      }
+      .assignee-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: #f2f4f9;
+        color: #2b3852;
+        border-radius: 20px;
+        padding: 3px 9px 3px 4px;
+        font-size: 11px;
+        font-weight: 600;
+      }
+      .assignee-chip .mini-av {
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: var(--blue-soft);
+        color: var(--blue);
+        font-size: 9px;
+        font-weight: 800;
+        display: grid;
+        place-items: center;
+      }
+      .task-controls-stack {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        min-width: 170px;
+      }
+      .status-control {
+        display: inline-flex;
         align-items: center;
         gap: 8px;
       }
-      .owner .avatar {
-        width: 27px;
-        height: 27px;
-        font-size: 10px;
+      .row-select {
+        border: 1px solid #dfe4ed;
+        border-radius: 7px;
+        padding: 5px 8px;
+        font-size: 11px;
+        font-weight: 650;
+        color: var(--ink);
+        background: white;
+        max-width: 190px;
       }
       .pill {
         border-radius: 20px;
         padding: 4px 8px;
         font-size: 10px;
         font-weight: 700;
+        display: inline-block;
       }
       .pill.ontrack {
         background: var(--green-soft);
@@ -431,6 +472,14 @@
       .pill.behind {
         background: var(--red-soft);
         color: var(--red);
+      }
+      .pill.progress {
+        background: var(--blue-soft);
+        color: var(--blue);
+      }
+      .pill.pending {
+        background: #f1f3f8;
+        color: #526078;
       }
       .kpi-layout {
         display: grid;
@@ -479,13 +528,16 @@
         font-size: 12px;
       }
       .team-member small {
+        display: block;
         color: var(--muted);
         font-size: 11px;
       }
-      .empty {
+      .empty,
+      .empty-state {
         padding: 28px;
         text-align: center;
         color: var(--muted);
+        font-size: 13px;
       }
       .modal-backdrop {
         position: fixed;
@@ -542,7 +594,13 @@
         gap: 6px;
       }
       .field.full {
-        grid-column: 1/-1;
+        grid-column: 1 / -1;
+      }
+      .field-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
       }
       .field label {
         font-size: 11px;
@@ -560,6 +618,15 @@
         outline: none;
         width: 100%;
       }
+      .field select[multiple] {
+        min-height: 118px;
+        padding: 6px;
+      }
+      .field select[multiple] option {
+        padding: 7px 10px;
+        border-radius: 6px;
+        margin-bottom: 2px;
+      }
       .field input:focus,
       .field select:focus,
       .field textarea:focus {
@@ -573,6 +640,17 @@
       .hint {
         font-size: 10px;
         color: var(--muted);
+      }
+      .link-btn {
+        background: none;
+        border: 0;
+        padding: 0;
+        color: var(--blue);
+        font-size: 11px;
+        font-weight: 650;
+      }
+      .link-btn:hover {
+        text-decoration: underline;
       }
       .modal-foot {
         padding: 15px 23px;
@@ -596,9 +674,6 @@
       }
       .toast.show {
         display: block;
-      }
-      .mobile-menu {
-        display: none;
       }
       @media (max-width: 1050px) {
         .sidebar {
@@ -656,825 +731,1663 @@
     </style>
   </head>
 
-  <!doctype html>
-  <html lang="en" xmlns:th="http://www.thymeleaf.org">
-    <head>
-      <meta charset="UTF-8" />
-      <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-      <title>TrackSynk | Manager Dashboard</title>
+  <body>
+    <div class="app">
+      <!-- SIDEBAR -->
+      <aside class="sidebar">
+        <div class="brand">Track<span>Synk</span></div>
 
-      <link rel="stylesheet" th:href="@{/css/manager-dashboard.css}" />
-    </head>
-    <body>
-      <div class="app">
-        <!-- SIDEBAR -->
-        <aside class="sidebar">
-          <div class="brand">Track<span>Synk</span></div>
+        <div class="workspace">
+          Workspace ·
+          <span th:text="${dashboard != null ? dashboard.departmentName : 'Department'}">Department</span>
+        </div>
 
-          <div class="workspace">
-            Workspace ·
-            <span th:text="${dashboard.departmentName}">Department</span>
-          </div>
+        <nav class="nav">
+          <div class="nav-label">Workspace</div>
 
-          <nav class="nav">
-            <div class="nav-label">Workspace</div>
+          <a class="active" href="#overview">
+            <span class="ico">▦</span> Overview
+          </a>
 
-            <a class="active" href="#overview">
-              <span class="ico">▦</span> Overview
-            </a>
+          <a href="#company-objectives">
+            <span class="ico">◎</span> Company Objectives
+          </a>
 
-            <a href="#company-objectives">
-              <span class="ico">◎</span> Company Objectives
-            </a>
+          <a href="#department-objectives">
+            <span class="ico">◈</span> Department Objectives
+          </a>
 
-            <a href="#department-objectives">
-              <span class="ico">◈</span> Department Objectives
-            </a>
+          <a href="#department-tasks">
+            <span class="ico">✓</span> Department Tasks
+          </a>
 
-            <a href="#kpis"> <span class="ico">▤</span> KPIs </a>
+          <a href="#kpis"> <span class="ico">▤</span> KPIs </a>
 
-            <div class="nav-label">People & insights</div>
+          <div class="nav-label">People &amp; insights</div>
 
-            <a href="#team"> <span class="ico">♧</span> Team </a>
+          <a href="#team"> <span class="ico">♧</span> Team </a>
 
-            <a href="#reports"> <span class="ico">▥</span> Reports </a>
-          </nav>
+          <a href="#reports"> <span class="ico">▥</span> Reports </a>
+        </nav>
 
-          <div class="sidebar-bottom">
-            <div class="user-mini">
-              <div
-                class="avatar"
-                th:text="${#strings.substring(dashboard.managerName,0,1)}"
+        <div class="sidebar-bottom">
+          <div class="user-mini">
+            <div
+              class="avatar"
+              th:text="${dashboard != null and dashboard.managerName != null and !#strings.isEmpty(dashboard.managerName) ? #strings.substring(dashboard.managerName,0,1) : 'M'}"
+            >
+              M
+            </div>
+
+            <div>
+              <strong
+                style="color: white"
+                th:text="${dashboard != null ? dashboard.managerName : 'Manager Name'}"
               >
-                M
-              </div>
-
-              <div>
-                <strong style="color: white" th:text="${dashboard.managerName}">
-                  Manager Name
-                </strong>
-                <br />
-                <span>Department Manager</span>
-              </div>
+                Manager Name
+              </strong>
+              <br />
+              <span>Department Manager</span>
             </div>
           </div>
-        </aside>
+        </div>
+      </aside>
 
-        <!-- MAIN -->
-        <main class="main">
-          <header class="topbar">
-            <div class="crumb">
-              Workspace
-              <span style="padding: 0 7px">/</span>
-              <strong>Manager Dashboard</strong>
+      <!-- MAIN -->
+      <main class="main">
+        <header class="topbar">
+          <div class="crumb">
+            Workspace
+            <span style="padding: 0 7px">/</span>
+            <strong>Manager Dashboard</strong>
+          </div>
+
+          <div class="top-right">
+            <span
+              class="department-chip"
+              th:text="${dashboard != null ? dashboard.departmentName : 'Department'}"
+            >
+              Department
+            </span>
+
+            <div
+              class="avatar"
+              th:text="${dashboard != null and dashboard.managerName != null and !#strings.isEmpty(dashboard.managerName) ? #strings.substring(dashboard.managerName,0,1) : 'M'}"
+            >
+              M
+            </div>
+          </div>
+        </header>
+
+        <div class="content" id="overview">
+          <!-- WELCOME -->
+          <div class="welcome">
+            <div>
+              <h1>Manager Dashboard</h1>
+              <p>
+                Align your department with company strategy, manage
+                objectives, assign tasks, and track performance.
+              </p>
             </div>
 
-            <div class="top-right">
-              <span
-                class="department-chip"
-                th:text="${dashboard.departmentName}"
+            <div class="header-actions">
+              <button
+                type="button"
+                class="btn btn-light"
+                onclick="openModal('assignTaskModal')"
               >
-                Department
-              </span>
-
-              <div
-                class="avatar"
-                th:text="${#strings.substring(dashboard.managerName,0,1)}"
-              >
-                M
-              </div>
-            </div>
-          </header>
-
-          <div class="content" id="overview">
-            <!-- WELCOME -->
-            <div class="welcome">
-              <div>
-                <h1>Manager Dashboard</h1>
-                <p>
-                  Align your department with company strategy, manage
-                  objectives, and track performance.
-                </p>
-              </div>
+                ＋ Assign Task
+              </button>
 
               <button
+                type="button"
                 class="btn btn-primary"
                 onclick="openModal('objectiveModal')"
               >
                 ＋ Create Department Objective
               </button>
             </div>
+          </div>
 
-            <!-- STATISTICS -->
-            <div class="stats">
-              <div class="stat">
-                <div class="stat-top">
-                  Team members
-                  <span class="stat-icon">♧</span>
-                </div>
-
-                <div class="stat-value" th:text="${dashboard.teamMembersCount}">
-                  0
-                </div>
-
-                <div class="stat-foot">Across your department</div>
-              </div>
-
-              <div class="stat">
-                <div class="stat-top">
-                  Department objectives
-                  <span class="stat-icon">◎</span>
-                </div>
-
-                <div
-                  class="stat-value"
-                  th:text="${dashboard.departmentObjectivesCount}"
-                >
-                  0
-                </div>
-
-                <div class="stat-foot">Department objectives</div>
-              </div>
-
-              <div class="stat">
-                <div class="stat-top">
-                  Active KPIs
-                  <span class="stat-icon">▤</span>
-                </div>
-
-                <div class="stat-value" th:text="${dashboard.activeKpisCount}">
-                  0
-                </div>
-
-                <div class="stat-foot">Across department objectives</div>
-              </div>
-
-              <div class="stat">
-                <div class="stat-top">
-                  Needs attention
-                  <span
-                    class="stat-icon"
-                    style="background: var(--amber-soft); color: var(--amber)"
-                  >
-                    !
-                  </span>
-                </div>
-
-                <div
-                  class="stat-value"
-                  th:text="${dashboard.needsAttentionCount}"
-                >
-                  0
-                </div>
-
-                <div class="stat-foot">Objectives or KPIs at risk</div>
-              </div>
-            </div>
-
-            <!-- COMPANY OBJECTIVES -->
-            <section class="section" id="company-objectives">
-              <div class="section-head">
-                <div>
-                  <h2>Company Strategic Objectives</h2>
-                  <p>
-                    Choose a company-level objective to align your department
-                    objective with it.
-                  </p>
-                </div>
-
-                <span class="tag blue">Executive level</span>
-              </div>
-
-              <div class="section-body">
-                <div class="selected-note" id="selectedNote">
-                  Selected company objective:
-                  <strong id="selectedObjectiveName"></strong>. It will be
-                  linked as the parent objective when you create a department
-                  objective.
-                </div>
-
-                <div class="objective-grid" id="companyObjectiveGrid">
-                  <div
-                    th:if="${#lists.isEmpty(dashboard.companyObjectives)}"
-                    class="empty-state"
-                  >
-                    No company objectives available yet.
-                  </div>
-
-                  <article
-                    class="company-objective"
-                    th:each="objective : ${dashboard.companyObjectives}"
-                    th:attr="data-id=${objective.id},
-                                          data-name=${objective.title}"
-                  >
-                    <div class="co-top">
-                      <span class="tag blue">Company objective</span>
-
-                      <span class="tag" th:text="${objective.status}">
-                        Status
-                      </span>
-                    </div>
-
-                    <h3 th:text="${objective.title}">Objective title</h3>
-
-                    <p th:text="${objective.description}">
-                      Objective description
-                    </p>
-
-                    <div class="co-meta">
-                      <span>Start date</span>
-
-                      <strong
-                        th:text="${objective.startDate != null
-                                    ? #temporals.format(objective.startDate,'dd MMM yyyy')
-                                    : 'Not set'}"
-                      >
-                        Date
-                      </strong>
-                    </div>
-
-                    <div class="co-meta">
-                      <span>End date</span>
-
-                      <strong
-                        th:text="${objective.endDate != null
-                                    ? #temporals.format(objective.endDate,'dd MMM yyyy')
-                                    : 'Not set'}"
-                      >
-                        Date
-                      </strong>
-                    </div>
-
-                    <button
-                      type="button"
-                      class="btn btn-outline btn-sm select-objective"
-                      th:attr="onclick=|selectCompanyObjective('${objective.id}','${#strings.escapeJavaScript(objective.title)}')|"
-                    >
-                      Select objective
-                    </button>
-                  </article>
-                </div>
-              </div>
-            </section>
-
-            <!-- DEPARTMENT OBJECTIVES -->
-            <section class="section" id="department-objectives">
-              <div class="section-head">
-                <div>
-                  <h2>Department Objectives</h2>
-                  <p>
-                    Objectives owned by your department and aligned with a
-                    company strategic objective.
-                  </p>
-                </div>
-
-                <button
-                  class="btn btn-primary btn-sm"
-                  onclick="openModal('objectiveModal')"
-                >
-                  ＋ New objective
-                </button>
-              </div>
-
-              <div class="table-wrap">
-                <table id="objectivesTable">
-                  <thead>
-                    <tr>
-                      <th>Objective</th>
-                      <th>Parent company objective</th>
-                      <th>Due date</th>
-                      <th>Status</th>
-                    </tr>
-                  </thead>
-
-                  <tbody>
-                    <tr
-                      th:if="${#lists.isEmpty(dashboard.departmentObjectives)}"
-                    >
-                      <td colspan="4" class="empty-state">
-                        No department objectives created yet.
-                      </td>
-                    </tr>
-
-                    <tr th:each="objective : ${dashboard.departmentObjectives}">
-                      <td>
-                        <div class="primary-cell" th:text="${objective.title}">
-                          Objective title
-                        </div>
-
-                        <div
-                          class="sub-cell"
-                          th:text="${objective.description}"
-                        >
-                          Objective description
-                        </div>
-                      </td>
-
-                      <td
-                        th:text="${objective.parentObjectiveTitle != null
-                                ? objective.parentObjectiveTitle
-                                : 'Not linked'}"
-                      >
-                        Parent objective
-                      </td>
-
-                      <td
-                        th:text="${objective.endDate != null
-                                ? #temporals.format(objective.endDate,'dd MMM yyyy')
-                                : 'Not set'}"
-                      >
-                        Due date
-                      </td>
-
-                      <td>
-                        <span
-                          class="pill"
-                          th:classappend="${objective.status.name() == 'COMPLETED'
-                                          ? ' ontrack'
-                                          : objective.status.name() == 'UNCOMPLETED'
-                                              ? ' behind'
-                                              : ''}"
-                          th:text="${objective.status}"
-                        >
-                          Status
-                        </span>
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-            </section>
-
-            <!-- KPIS -->
-            <section class="section" id="kpis">
-              <div class="section-head">
-                <div>
-                  <h2>Department KPIs</h2>
-                  <p>
-                    Monitor KPIs associated with your department objectives and
-                    their responsible owners.
-                  </p>
-                </div>
-
-                <button
-                  class="btn btn-primary btn-sm"
-                  onclick="openModal('kpiModal')"
-                >
-                  ＋ Configure KPI
-                </button>
-              </div>
-
-              <div class="section-body">
-                <div class="kpi-layout">
-                  <div class="table-wrap">
-                    <table id="kpiTable">
-                      <thead>
-                        <tr>
-                          <th>KPI</th>
-                          <th>Linked objective</th>
-                          <th>Owner</th>
-                          <th>Target</th>
-                          <th>Actual</th>
-                          <th>Direction</th>
-                          <th>Status</th>
-                        </tr>
-                      </thead>
-
-                      <tbody>
-                        <tr th:if="${#lists.isEmpty(dashboard.kpis)}">
-                          <td colspan="7" class="empty-state">
-                            No KPIs configured for this department yet.
-                          </td>
-                        </tr>
-
-                        <tr th:each="kpi : ${dashboard.kpis}">
-                          <td>
-                            <div class="primary-cell" th:text="${kpi.name}">
-                              KPI name
-                            </div>
-                          </td>
-
-                          <td th:text="${kpi.objectiveName}">Objective</td>
-
-                          <td
-                            th:text="${kpi.ownerName != null
-                                        ? kpi.ownerName
-                                        : 'Unassigned'}"
-                          >
-                            Owner
-                          </td>
-
-                          <td>
-                            <span th:text="${kpi.targetValue}">0</span>
-                            <span th:text="${kpi.measurementUnit}">unit</span>
-                          </td>
-
-                          <td>
-                            <span th:if="${kpi.actualValue != null}">
-                              <span th:text="${kpi.actualValue}">0</span>
-                              <span th:text="${kpi.measurementUnit}">unit</span>
-                            </span>
-
-                            <span
-                              th:unless="${kpi.actualValue != null}"
-                              class="sub-cell"
-                            >
-                              No Data
-                            </span>
-                          </td>
-
-                          <td th:switch="${kpi.direction}">
-                            <span th:case="'INCREASE'">Increase ↑</span>
-                            <span th:case="'DECREASE'">Decrease ↓</span>
-                            <span th:case="'MAINTAIN'">Maintain ↔</span>
-                            <span th:case="*" th:text="${kpi.direction}"></span>
-                          </td>
-
-                          <td>
-                            <span
-                              class="pill"
-                              th:classappend="${kpi.status == 'ACTIVE'
-                                                  ? ' ontrack'
-                                                  : ' behind'}"
-                              th:text="${kpi.status}"
-                            >
-                              Status
-                            </span>
-                          </td>
-                        </tr>
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-              </div>
-            </section>
-
-            <!-- TEAM -->
-            <section class="section" id="team">
-              <div class="section-head">
-                <div>
-                  <h2>Department Team</h2>
-                  <p>People currently assigned to your department.</p>
-                </div>
-
-                <span
-                  class="tag"
-                  th:text="${dashboard.teamMembersCount + ' members'}"
-                >
-                  0 members
-                </span>
-              </div>
-
-              <div class="section-body">
-                <div class="team-grid">
-                  <div
-                    class="team-member"
-                    th:each="member : ${dashboard.teamMembers}"
-                  >
-                    <div
-                      class="avatar"
-                      th:text="${#strings.substring(member.name,0,1)}"
-                    >
-                      M
-                    </div>
-
-                    <div>
-                      <strong th:text="${member.name}"> Member name </strong>
-
-                      <small th:text="${member.role}"> Employee </small>
-
-                      <small th:text="${member.email}">
-                        email@example.com
-                      </small>
-                    </div>
-                  </div>
-
-                  <div
-                    th:if="${#lists.isEmpty(dashboard.teamMembers)}"
-                    class="empty-state"
-                  >
-                    No team members found.
-                  </div>
-                </div>
-              </div>
-            </section>
-
-            <!-- REPORTS -->
-            <section class="section" id="reports">
-              <div class="section-head">
-                <div>
-                  <h2>Reports & performance</h2>
-
-                  <p>
-                    Review department progress and identify objectives that need
-                    attention.
-                  </p>
-                </div>
+          <!-- STATISTICS -->
+          <div class="stats">
+            <div class="stat">
+              <div class="stat-top">
+                Team members
+                <span class="stat-icon">♧</span>
               </div>
 
               <div
-                class="section-body"
-                style="color: var(--muted); font-size: 12px"
+                class="stat-value"
+                th:text="${dashboard != null ? dashboard.teamMembersCount : 0}"
               >
-                Department performance reports will be available here.
+                0
               </div>
-            </section>
 
-            <p
-              style="
-                text-align: center;
-                color: #9aa3b2;
-                font-size: 10px;
-                margin-top: 25px;
-              "
-            >
-              TrackSynk Manager Dashboard
-            </p>
+              <div class="stat-foot">Across your department</div>
+            </div>
+
+            <div class="stat">
+              <div class="stat-top">
+                Department objectives
+                <span class="stat-icon">◎</span>
+              </div>
+
+              <div
+                class="stat-value"
+                th:text="${dashboard != null ? dashboard.departmentObjectivesCount : 0}"
+              >
+                0
+              </div>
+
+              <div class="stat-foot">Department objectives</div>
+            </div>
+
+            <div class="stat">
+              <div class="stat-top">
+                Active KPIs
+                <span class="stat-icon">▤</span>
+              </div>
+
+              <div
+                class="stat-value"
+                th:text="${dashboard != null ? dashboard.activeKpisCount : 0}"
+              >
+                0
+              </div>
+
+              <div class="stat-foot">Across department objectives</div>
+            </div>
+
+            <div class="stat">
+              <div class="stat-top">
+                Needs attention
+                <span
+                  class="stat-icon"
+                  style="background: var(--amber-soft); color: var(--amber)"
+                >
+                  !
+                </span>
+              </div>
+
+              <div
+                class="stat-value"
+                th:text="${dashboard != null ? dashboard.needsAttentionCount : 0}"
+              >
+                0
+              </div>
+
+              <div class="stat-foot">Objectives or KPIs at risk</div>
+            </div>
           </div>
-        </main>
-      </div>
 
-      <!-- CREATE DEPARTMENT OBJECTIVE MODAL -->
-      <div class="modal-backdrop" id="objectiveModal">
-        <div class="modal">
-          <div class="modal-head">
-            <h2>Create Department Objective</h2>
+          <!-- COMPANY OBJECTIVES -->
+          <section class="section" id="company-objectives">
+            <div class="section-head">
+              <div>
+                <h2>Company Strategic Objectives</h2>
+                <p>
+                  Choose a company-level objective to align your department
+                  objective with it.
+                </p>
+              </div>
 
-            <button
-              class="close"
-              type="button"
-              onclick="closeModal('objectiveModal')"
-            >
-              ×
-            </button>
-          </div>
+              <span class="tag blue">Executive level</span>
+            </div>
 
-          <form th:action="@{/manager/objectives/create}" method="post">
-            <div class="modal-body">
-              <div class="form-grid">
-                <div class="field full">
-                  <label>Objective name *</label>
+            <div class="section-body">
+              <div class="selected-note" id="selectedNote">
+                Selected company objective:
+                <strong id="selectedObjectiveName"></strong>. It will be
+                linked as the parent objective when you create a department
+                objective.
+              </div>
 
-                  <input
-                    type="text"
-                    name="title"
-                    required
-                    placeholder="e.g. Increase monthly qualified leads"
-                  />
+              <div class="objective-grid" id="companyObjectiveGrid">
+                <div
+                  th:if="${dashboard == null or #lists.isEmpty(dashboard.companyObjectives)}"
+                  class="empty-state"
+                >
+                  No company objectives available yet.
                 </div>
 
-                <div class="field full">
-                  <label>Parent company objective *</label>
+                <article
+                  class="company-objective"
+                  th:if="${dashboard != null}"
+                  th:each="objective : ${dashboard.companyObjectives}"
+                  th:attr="data-id=${objective.id},
+                                        data-name=${objective.title}"
+                >
+                  <div class="co-top">
+                    <span class="tag blue">Company objective</span>
 
-                  <select
-                    name="parentObjectiveId"
-                    id="parentObjective"
-                    required
-                  >
-                    <option value="">Select a company objective</option>
+                    <span class="tag" th:text="${objective.status}">
+                      Status
+                    </span>
+                  </div>
 
-                    <option
-                      th:each="objective : ${dashboard.companyObjectives}"
-                      th:value="${objective.id}"
-                      th:text="${objective.title}"
+                  <h3 th:text="${objective.title}">Objective title</h3>
+
+                  <p th:text="${objective.description}">
+                    Objective description
+                  </p>
+
+                  <div class="co-meta">
+                    <span>Start date</span>
+
+                    <strong
+                      th:text="${objective.startDate != null
+                                  ? #temporals.format(objective.startDate,'dd MMM yyyy')
+                                  : 'Not set'}"
                     >
-                      Company objective
-                    </option>
-                  </select>
+                      Date
+                    </strong>
+                  </div>
 
-                  <span class="hint">
-                    This links your department objective to company strategy.
+                  <div class="co-meta">
+                    <span>End date</span>
+
+                    <strong
+                      th:text="${objective.endDate != null
+                                  ? #temporals.format(objective.endDate,'dd MMM yyyy')
+                                  : 'Not set'}"
+                    >
+                      Date
+                    </strong>
+                  </div>
+
+                  <button
+                    type="button"
+                    class="btn btn-outline btn-sm select-objective"
+                    th:attr="onclick=|selectCompanyObjective('${objective.id}','${#strings.escapeJavaScript(objective.title)}')|"
+                  >
+                    Select objective
+                  </button>
+                </article>
+              </div>
+            </div>
+          </section>
+
+          <!-- DEPARTMENT OBJECTIVES -->
+          <section class="section" id="department-objectives">
+            <div class="section-head">
+              <div>
+                <h2>Department Objectives</h2>
+                <p>
+                  Objectives owned by your department and aligned with a
+                  company strategic objective.
+                </p>
+              </div>
+
+              <button
+                type="button"
+                class="btn btn-primary btn-sm"
+                onclick="openModal('objectiveModal')"
+              >
+                ＋ New objective
+              </button>
+            </div>
+
+            <div class="table-wrap">
+              <table id="objectivesTable">
+                <thead>
+                  <tr>
+                    <th>Objective</th>
+                    <th>Parent company objective</th>
+                    <th>Due date</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  <tr
+                    th:if="${dashboard == null or #lists.isEmpty(dashboard.departmentObjectives)}"
+                  >
+                    <td colspan="4" class="empty-state">
+                      No department objectives created yet.
+                    </td>
+                  </tr>
+
+                  <tr
+                    th:if="${dashboard != null}"
+                    th:each="objective : ${dashboard.departmentObjectives}"
+                  >
+                    <td>
+                      <div class="primary-cell" th:text="${objective.title}">
+                        Objective title
+                      </div>
+
+                      <div
+                        class="sub-cell"
+                        th:text="${objective.description}"
+                      >
+                        Objective description
+                      </div>
+                    </td>
+
+                    <td
+                      th:text="${objective.parentObjectiveTitle != null
+                              ? objective.parentObjectiveTitle
+                              : 'Not linked'}"
+                    >
+                      Parent objective
+                    </td>
+
+                    <td
+                      th:text="${objective.endDate != null
+                              ? #temporals.format(objective.endDate,'dd MMM yyyy')
+                              : 'Not set'}"
+                    >
+                      Due date
+                    </td>
+
+                    <td>
+                      <span
+                        class="pill"
+                        th:classappend="${objective.status.name() == 'COMPLETED'
+                                        ? ' ontrack'
+                                        : objective.status.name() == 'UNCOMPLETED'
+                                            ? ' behind'
+                                            : ''}"
+                        th:text="${objective.status}"
+                      >
+                        Status
+                      </span>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- DEPARTMENT TASKS (ASSIGN & LIST ALL CREATED TASKS) -->
+          <section class="section" id="department-tasks">
+            <div class="section-head">
+              <div>
+                <h2>Department Tasks</h2>
+                <p>
+                  Every task must link to a department KPI (new tasks start as
+                  TODO) and can be updated afterward.
+                </p>
+              </div>
+
+              <button
+                type="button"
+                class="btn btn-primary btn-sm"
+                onclick="openModal('assignTaskModal')"
+              >
+                ＋ Assign Task
+              </button>
+            </div>
+
+            <div class="table-wrap">
+              <table id="tasksTable">
+                <thead>
+                  <tr>
+                    <th>Task</th>
+                    <th>Linked KPI</th>
+                    <th>Assigned To</th>
+                    <th>Due Date</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+
+                <tbody id="tasksTableBody">
+                  <tr
+                    th:if="${dashboard == null or #lists.isEmpty(dashboard.departmentTasks)}"
+                    id="emptyTasksRow"
+                  >
+                    <td colspan="5" class="empty-state">
+                      No tasks assigned in your department yet.
+                    </td>
+                  </tr>
+
+                  <tr
+                    th:if="${dashboard != null}"
+                    th:each="task : ${dashboard.departmentTasks}"
+                    th:attr="data-task-id=${task.id},data-due-date=${task.dueDate}"
+                  >
+                    <td>
+                      <div class="primary-cell" th:text="${task.title}">
+                        Task title
+                      </div>
+                      <div
+                        class="sub-cell"
+                        th:if="${task.description != null and !#strings.isEmpty(task.description)}"
+                        th:text="${task.description}"
+                      >
+                        Task description
+                      </div>
+                    </td>
+
+                    <td>
+                      <div class="task-controls-stack">
+                        <span
+                          class="tag blue task-kpi-label"
+                          th:text="${task.kpiName != null ? task.kpiName : 'Missing KPI'}"
+                        >
+                          KPI Name
+                        </span>
+                        <select
+                          class="row-select row-kpi-select"
+                          aria-label="Edit linked department KPI"
+                          onchange="onRowKpiChange(this)"
+                        >
+                          <option
+                            th:each="k : ${dashboard.kpis}"
+                            th:value="${k.id}"
+                            th:text="${k.name}"
+                            th:selected="${task.kpiId != null and task.kpiId.equals(k.id)}"
+                          ></option>
+                        </select>
+                      </div>
+                    </td>
+
+                    <td>
+                      <div
+                        class="assignee-chips"
+                        th:if="${task.assignees != null and !#lists.isEmpty(task.assignees)}"
+                      >
+                        <span
+                          class="assignee-chip"
+                          th:each="person : ${task.assignees}"
+                        >
+                          <span
+                            class="mini-av"
+                            th:text="${person.name != null and !#strings.isEmpty(person.name) ? #strings.substring(person.name,0,1) : 'E'}"
+                          >
+                            E
+                          </span>
+                          <span th:text="${person.name}">Employee Name</span>
+                        </span>
+                      </div>
+                      <span
+                        class="sub-cell"
+                        th:if="${task.assignees == null or #lists.isEmpty(task.assignees)}"
+                      >
+                        Unassigned
+                      </span>
+                    </td>
+
+                    <td
+                      th:text="${task.dueDate != null
+                              ? #temporals.format(task.dueDate,'dd MMM yyyy')
+                              : 'Not set'}"
+                    >
+                      Due date
+                    </td>
+
+                    <td>
+                      <div
+                        class="status-control"
+                        th:with="st=${task.status != null ? task.status.name() : 'TODO'}"
+                      >
+                        <span
+                          class="pill task-status-pill"
+                          th:classappend="${st == 'DONE'
+                                          ? ' ontrack'
+                                          : (st == 'BLOCKED' or st == 'CANCELLED'
+                                              ? ' behind'
+                                              : (st == 'IN_PROGRESS'
+                                                  ? ' progress'
+                                                  : ' pending'))}"
+                          th:text="${st}"
+                        >
+                          TODO
+                        </span>
+
+                        <select
+                          class="row-select row-status-select"
+                          aria-label="Modify task status"
+                          onchange="onRowStatusChange(this)"
+                        >
+                          <option value="TODO" th:selected="${st == 'TODO'}">TODO</option>
+                          <option value="IN_PROGRESS" th:selected="${st == 'IN_PROGRESS'}">IN_PROGRESS</option>
+                          <option value="BLOCKED" th:selected="${st == 'BLOCKED'}">BLOCKED</option>
+                          <option value="DONE" th:selected="${st == 'DONE'}">DONE</option>
+                          <option value="CANCELLED" th:selected="${st == 'CANCELLED'}">CANCELLED</option>
+                        </select>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- KPIS -->
+          <section class="section" id="kpis">
+            <div class="section-head">
+              <div>
+                <h2>Department KPIs</h2>
+                <p>
+                  Monitor KPIs associated with your department objectives and
+                  their responsible owners.
+                </p>
+              </div>
+
+              <button
+                type="button"
+                class="btn btn-primary btn-sm"
+                onclick="openModal('kpiModal')"
+              >
+                ＋ Configure KPI
+              </button>
+            </div>
+
+            <div class="section-body">
+              <div class="kpi-layout">
+                <div class="table-wrap">
+                  <table id="kpiTable">
+                    <thead>
+                      <tr>
+                        <th>KPI</th>
+                        <th>Linked objective</th>
+                        <th>Owner</th>
+                        <th>Target</th>
+                        <th>Actual</th>
+                        <th>Direction</th>
+                        <th>Status</th>
+                      </tr>
+                    </thead>
+
+                    <tbody>
+                      <tr
+                        th:if="${dashboard == null or #lists.isEmpty(dashboard.kpis)}"
+                      >
+                        <td colspan="7" class="empty-state">
+                          No KPIs configured for this department yet.
+                        </td>
+                      </tr>
+
+                      <tr
+                        th:if="${dashboard != null}"
+                        th:each="kpi : ${dashboard.kpis}"
+                      >
+                        <td>
+                          <div class="primary-cell" th:text="${kpi.name}">
+                            KPI name
+                          </div>
+                        </td>
+
+                        <td th:text="${kpi.objectiveName}">Objective</td>
+
+                        <td
+                          th:text="${kpi.ownerName != null
+                                      ? kpi.ownerName
+                                      : 'Unassigned'}"
+                        >
+                          Owner
+                        </td>
+
+                        <td>
+                          <span th:text="${kpi.targetValue}">0</span>
+                        </td>
+
+                        <td>
+                          <span class="sub-cell">No Data</span>
+                        </td>
+
+                        <td th:switch="${kpi.direction}">
+                          <span th:case="'HIGHER_IS_BETTER'">Increase &#8593;</span>
+                          <span th:case="'LOWER_IS_BETTER'">Decrease &#8595;</span>
+                          <span th:case="*" th:text="${kpi.direction}"></span>
+                        </td>
+
+                        <td>
+                          <span
+                            class="pill"
+                            th:classappend="${kpi.status == 'ACTIVE'
+                                                ? ' ontrack'
+                                                : ' behind'}"
+                            th:text="${kpi.status}"
+                          >
+                            Status
+                          </span>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <aside class="side-card">
+                  <h3>KPI Alignment</h3>
+                  <p>
+                    Keep department metrics tied to clear targets and accountable
+                    owners.
+                  </p>
+                  <ul>
+                    <li>Link KPIs to active department objectives.</li>
+                    <li>Assign clear owners for regular updates.</li>
+                    <li>Every department task must link to a department KPI.</li>
+                  </ul>
+                </aside>
+              </div>
+            </div>
+          </section>
+
+          <!-- TEAM -->
+          <section class="section" id="team">
+            <div class="section-head">
+              <div>
+                <h2>Department Team</h2>
+                <p>People currently assigned to your department.</p>
+              </div>
+
+              <span
+                class="tag"
+                th:text="${(dashboard != null ? dashboard.teamMembersCount : 0) + ' members'}"
+              >
+                0 members
+              </span>
+            </div>
+
+            <div class="section-body">
+              <div class="team-grid">
+                <div
+                  class="team-member"
+                  th:if="${dashboard != null}"
+                  th:each="member : ${dashboard.teamMembers}"
+                >
+                  <div
+                    class="avatar"
+                    th:text="${member.name != null and !#strings.isEmpty(member.name) ? #strings.substring(member.name,0,1) : 'M'}"
+                  >
+                    M
+                  </div>
+
+                  <div>
+                    <strong th:text="${member.name}"> Member name </strong>
+
+                    <small th:text="${member.role}"> Employee </small>
+
+                    <small th:text="${member.email}">
+                      email@example.com
+                    </small>
+                  </div>
+                </div>
+
+                <div
+                  class="empty-state"
+                  th:if="${dashboard == null or #lists.isEmpty(dashboard.teamMembers)}"
+                >
+                  No team members assigned to this department yet.
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <!-- MODAL: CREATE DEPARTMENT OBJECTIVE -->
+    <div class="modal-backdrop" id="objectiveModal">
+      <div class="modal">
+        <div class="modal-head">
+          <h2>Create Department Objective</h2>
+          <button
+            type="button"
+            class="close"
+            onclick="closeModal('objectiveModal')"
+          >
+            ×
+          </button>
+        </div>
+
+        <form id="objectiveForm" onsubmit="submitObjectiveForm(event)">
+          <div class="modal-body">
+            <div class="form-grid">
+              <div class="field full">
+                <label for="objTitle">Objective Title *</label>
+                <input
+                  id="objTitle"
+                  name="title"
+                  type="text"
+                  placeholder="e.g., Reduce API response latency by 25%"
+                  required
+                />
+              </div>
+
+              <div class="field full">
+                <label for="objDescription">Description</label>
+                <textarea
+                  id="objDescription"
+                  name="description"
+                  placeholder="Describe how this objective supports the department..."
+                ></textarea>
+              </div>
+
+              <div class="field">
+                <label for="objStartDate">Start Date *</label>
+                <input id="objStartDate" name="startDate" type="date" required />
+              </div>
+
+              <div class="field">
+                <label for="objEndDate">End Date *</label>
+                <input id="objEndDate" name="endDate" type="date" required />
+              </div>
+
+              <div class="field full">
+                <label for="objParentId">Aligned Company Objective</label>
+                <select id="objParentId" name="parentObjectiveId">
+                  <option value="">-- Optional Company Objective --</option>
+                  <option
+                    th:if="${dashboard != null}"
+                    th:each="co : ${dashboard.companyObjectives}"
+                    th:value="${co.id}"
+                    th:text="${co.title}"
+                  ></option>
+                </select>
+                <span class="hint">
+                  Tip: You can also pick a company objective card above to
+                  preselect it.
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div class="modal-foot">
+            <button
+              type="button"
+              class="btn btn-light"
+              onclick="closeModal('objectiveModal')"
+            >
+              Cancel
+            </button>
+            <button type="submit" class="btn btn-primary">
+              Save Objective
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- MODAL: ASSIGN TASK TO ONE OR MORE EMPLOYEES (REQUIRES DEPARTMENT KPI, STARTS AS TODO) -->
+    <div class="modal-backdrop" id="assignTaskModal">
+      <div class="modal">
+        <div class="modal-head">
+          <h2>Assign Task to Department Employees</h2>
+          <button
+            type="button"
+            class="close"
+            onclick="closeModal('assignTaskModal')"
+          >
+            ×
+          </button>
+        </div>
+
+        <form id="assignTaskForm" onsubmit="submitAssignTaskForm(event)">
+          <div class="modal-body">
+            <div class="form-grid">
+              <div class="field full">
+                <label for="taskTitle">Task Title *</label>
+                <input
+                  id="taskTitle"
+                  name="title"
+                  type="text"
+                  placeholder="e.g., Implement tenant filter tests for task queries"
+                  required
+                />
+              </div>
+
+              <div class="field full">
+                <label for="taskDescription">Description / Instructions</label>
+                <textarea
+                  id="taskDescription"
+                  name="description"
+                  placeholder="Add acceptance criteria, context, or expected deliverables..."
+                ></textarea>
+              </div>
+
+              <div class="field full">
+                <label for="taskKpiId">Linked Department KPI *</label>
+                <select id="taskKpiId" name="kpiId" required>
+                  <option value="">-- Select a Department KPI --</option>
+                  <option
+                    th:if="${dashboard != null}"
+                    th:each="kpi : ${dashboard.kpis}"
+                    th:value="${kpi.id}"
+                    th:text="${kpi.name}"
+                  ></option>
+                </select>
+                <span class="hint">
+                  Required: Every task must be linked to a KPI in your
+                  department.
+                </span>
+              </div>
+
+              <div class="field full">
+                <div class="field-top">
+                  <label for="taskAssignees">Assign To Employees *</label>
+                  <span>
+                    <button
+                      type="button"
+                      class="link-btn"
+                      onclick="setAllAssignees(true)"
+                    >
+                      Select all
+                    </button>
+                    <span class="hint"> · </span>
+                    <button
+                      type="button"
+                      class="link-btn"
+                      onclick="setAllAssignees(false)"
+                    >
+                      Clear
+                    </button>
                   </span>
                 </div>
 
-                <div class="field full">
-                  <label>Description</label>
+                <select
+                  id="taskAssignees"
+                  name="assigneeIds"
+                  multiple
+                  required
+                >
+                  <option
+                    th:if="${dashboard != null}"
+                    th:each="member : ${dashboard.teamMembers}"
+                    th:if="${member.role == 'EMPLOYEE'}"
+                    th:value="${member.id}"
+                    th:text="|${member.name} (${member.email})|"
+                  ></option>
+                </select>
+                <span class="hint">
+                  Hold Ctrl / Cmd (or drag) to select one or more employees in
+                  your department. New tasks start with status TODO.
+                </span>
+              </div>
 
-                  <textarea
-                    name="description"
-                    placeholder="Describe the result your department wants to achieve"
-                  >
-                  </textarea>
-                </div>
-
-                <div class="field">
-                  <label>Start date</label>
-
-                  <input type="date" name="startDate" />
-                </div>
-
-                <div class="field">
-                  <label>Due date *</label>
-
-                  <input type="date" name="endDate" required />
-                </div>
+              <div class="field full">
+                <label for="taskDueDate">Due Date</label>
+                <input id="taskDueDate" name="dueDate" type="date" />
               </div>
             </div>
-
-            <div class="modal-foot">
-              <button
-                type="button"
-                class="btn btn-light"
-                onclick="closeModal('objectiveModal')"
-              >
-                Cancel
-              </button>
-
-              <button class="btn btn-primary" type="submit">
-                Create objective
-              </button>
-            </div>
-          </form>
-        </div>
-      </div>
-
-      <!-- CONFIGURE KPI MODAL -->
-      <div class="modal-backdrop" id="kpiModal">
-        <div class="modal">
-          <div class="modal-head">
-            <h2>Configure Department KPI</h2>
-
-            <button
-              class="close"
-              type="button"
-              onclick="closeModal('kpiModal')"
-            >
-              ×
-            </button>
           </div>
 
-          <form th:action="@{/manager/kpis/create}" method="post">
-            <div class="modal-body">
-              <div class="form-grid">
-                <div class="field full">
-                  <label>KPI name *</label>
+          <div class="modal-foot">
+            <button
+              type="button"
+              class="btn btn-light"
+              onclick="closeModal('assignTaskModal')"
+            >
+              Cancel
+            </button>
+            <button type="submit" class="btn btn-primary">
+              Assign Task (TODO)
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
 
-                  <input
-                    type="text"
-                    name="name"
-                    required
-                    placeholder="e.g. Monthly qualified leads"
-                  />
-                </div>
+    <!-- MODAL: CONFIGURE KPI -->
+    <div class="modal-backdrop" id="kpiModal">
+      <div class="modal">
+        <div class="modal-head">
+          <h2>Configure Department KPI</h2>
+          <button
+            type="button"
+            class="close"
+            onclick="closeModal('kpiModal')"
+          >
+            ×
+          </button>
+        </div>
 
-                <div class="field full">
-                  <label>Description</label>
+        <form id="kpiForm" onsubmit="submitKpiForm(event)">
+          <div class="modal-body">
+            <div class="form-grid">
+              <div class="field full">
+                <label for="kpiName">KPI Name *</label>
+                <input
+                  id="kpiName"
+                  name="name"
+                  type="text"
+                  placeholder="e.g., Sprint On-Time Delivery Rate"
+                  required
+                />
+              </div>
 
-                  <textarea
-                    name="description"
-                    placeholder="What does this KPI measure and how is it calculated?"
-                  >
-                  </textarea>
-                </div>
+              <div class="field">
+                <label for="kpiTarget">Target Value *</label>
+                <input
+                  id="kpiTarget"
+                  name="targetValue"
+                  type="number"
+                  step="any"
+                  placeholder="e.g., 95"
+                  required
+                />
+              </div>
 
-                <div class="field full">
-                  <label>Associated department objective *</label>
+              <div class="field">
+                <label for="kpiUnit">Measurement Unit *</label>
+                <input
+                  id="kpiUnit"
+                  name="measurementUnit"
+                  type="text"
+                  placeholder="e.g., %, ms, tickets"
+                  required
+                />
+              </div>
 
-                  <select name="objectiveId" required>
-                    <option value="">Select a department objective</option>
+              <div class="field">
+                <label for="kpiDirection">Direction</label>
+                <select id="kpiDirection" name="direction">
+                  <option value="HIGHER_IS_BETTER">Increase ↑</option>
+                  <option value="LOWER_IS_BETTER">Decrease ↓</option>
+                </select>
+              </div>
 
-                    <option
-                      th:each="objective : ${dashboard.departmentObjectives}"
-                      th:value="${objective.id}"
-                      th:text="${objective.title}"
-                    >
-                      Department objective
-                    </option>
-                  </select>
-                </div>
-
-                <div class="field full">
-                  <label>KPI owner *</label>
-
-                  <select name="ownerId" required>
-                    <option value="">Select owner</option>
-
-                    <option
-                      th:each="member : ${dashboard.teamMembers}"
-                      th:value="${member.id}"
-                      th:text="${member.name}"
-                    >
-                      Team member
-                    </option>
-                  </select>
-                </div>
-
-                <div class="field">
-                  <label>Target value *</label>
-
-                  <input
-                    type="number"
-                    name="targetValue"
-                    step="any"
-                    required
-                    placeholder="e.g. 120"
-                  />
-                </div>
-
-                <div class="field">
-                  <label>Measurement unit *</label>
-
-                  <input
-                    type="text"
-                    name="unit"
-                    required
-                    placeholder="e.g. %, EGP, leads, hours"
-                  />
-                </div>
-
-                <div class="field">
-                  <label>Performance direction *</label>
-
-                  <select name="direction" required>
-                    <option value="">Select direction</option>
-
-                    <option value="INCREASE">
-                      Increase (higher is better)
-                    </option>
-
-                    <option value="DECREASE">Decrease (lower is better)</option>
-
-                    <option value="MAINTAIN">
-                      Maintain (stay within a range)
-                    </option>
-                  </select>
-                </div>
-
-                <div class="field">
-                  <label>Reporting frequency *</label>
-
-                  <select name="frequency" required>
-                    <option value="">Select frequency</option>
-                    <option value="DAILY">Daily</option>
-                    <option value="WEEKLY">Weekly</option>
-                    <option value="MONTHLY">Monthly</option>
-                    <option value="QUARTERLY">Quarterly</option>
-                    <option value="ANNUALLY">Annually</option>
-                  </select>
-                </div>
+              <div class="field">
+                <label for="kpiObjectiveId">Department Objective</label>
+                <select id="kpiObjectiveId" name="objectiveId">
+                  <option value="">-- Select Objective --</option>
+                  <option
+                    th:if="${dashboard != null}"
+                    th:each="obj : ${dashboard.departmentObjectives}"
+                    th:value="${obj.id}"
+                    th:text="${obj.title}"
+                  ></option>
+                </select>
               </div>
             </div>
+          </div>
 
-            <div class="modal-foot">
-              <button
-                type="button"
-                class="btn btn-light"
-                onclick="closeModal('kpiModal')"
-              >
-                Cancel
-              </button>
-
-              <button class="btn btn-primary" type="submit">Save KPI</button>
-            </div>
-          </form>
-        </div>
+          <div class="modal-foot">
+            <button
+              type="button"
+              class="btn btn-light"
+              onclick="closeModal('kpiModal')"
+            >
+              Cancel
+            </button>
+            <button type="submit" class="btn btn-primary">Save KPI</button>
+          </div>
+        </form>
       </div>
+    </div>
 
-      <script>
-        function openModal(id) {
-          document.getElementById(id).classList.add("open");
+    <div class="toast" id="toast"></div>
+
+    <script>
+      const TASK_STATUSES = ["TODO", "IN_PROGRESS", "BLOCKED", "DONE", "CANCELLED"];
+
+      function getCsrfHeaders() {
+        const tokenMeta = document.querySelector('meta[name="_csrf"]');
+        const headerMeta = document.querySelector('meta[name="_csrf_header"]');
+        const token = tokenMeta ? tokenMeta.getAttribute("content") : "";
+        const header = headerMeta ? headerMeta.getAttribute("content") : "X-CSRF-TOKEN";
+        return token ? { [header || "X-CSRF-TOKEN"]: token } : {};
+      }
+
+      function initRowSnapshots() {
+        document.querySelectorAll("#tasksTableBody tr[data-task-id]").forEach((row) => {
+          const kpiSelect = row.querySelector(".row-kpi-select");
+          const statusSelect = row.querySelector(".row-status-select");
+          if (kpiSelect && !kpiSelect.getAttribute("data-prev-kpi-id")) {
+            kpiSelect.setAttribute("data-prev-kpi-id", kpiSelect.value || "");
+          }
+          if (statusSelect && !statusSelect.getAttribute("data-prev-status")) {
+            statusSelect.setAttribute("data-prev-status", (statusSelect.value || "TODO").toUpperCase());
+          }
+        });
+      }
+
+      document.addEventListener("DOMContentLoaded", initRowSnapshots);
+
+      function getAvailableKpis() {
+        const kpiSelect = document.getElementById("taskKpiId");
+        if (!kpiSelect) return [];
+        return Array.from(kpiSelect.options)
+          .filter((opt) => opt.value)
+          .map((opt) => ({ id: opt.value, name: opt.textContent.trim() }));
+      }
+
+      function openModal(id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.add("open");
+      }
+
+      function closeModal(id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove("open");
+      }
+
+      document.querySelectorAll(".modal-backdrop").forEach((backdrop) => {
+        backdrop.addEventListener("click", (e) => {
+          if (e.target === backdrop) {
+            backdrop.classList.remove("open");
+          }
+        });
+      });
+
+      function showToast(message) {
+        const toast = document.getElementById("toast");
+        if (!toast) return;
+        toast.textContent = message;
+        toast.classList.add("show");
+        clearTimeout(window.__toastTimer);
+        window.__toastTimer = setTimeout(() => {
+          toast.classList.remove("show");
+        }, 3000);
+      }
+
+      function selectCompanyObjective(id, title) {
+        const note = document.getElementById("selectedNote");
+        const nameEl = document.getElementById("selectedObjectiveName");
+        const selectEl = document.getElementById("objParentId");
+
+        if (nameEl) nameEl.textContent = title;
+        if (note) note.classList.add("show");
+        if (selectEl) selectEl.value = id;
+
+        showToast("Aligned parent objective: " + title);
+      }
+
+      function setAllAssignees(selected) {
+        const select = document.getElementById("taskAssignees");
+        if (!select) return;
+        Array.from(select.options).forEach((opt) => {
+          opt.selected = selected;
+        });
+      }
+
+      function statusPillClass(status) {
+        const normalized = (status || "TODO").toUpperCase();
+        if (normalized === "DONE") return "pill ontrack";
+        if (normalized === "BLOCKED" || normalized === "CANCELLED") {
+          return "pill behind";
+        }
+        if (normalized === "IN_PROGRESS") return "pill progress";
+        return "pill pending";
+      }
+
+      function formatDisplayDate(isoDate) {
+        if (!isoDate) return "Not set";
+        const parts = isoDate.split("-");
+        if (parts.length !== 3) return isoDate;
+        const date = new Date(
+          Number(parts[0]),
+          Number(parts[1]) - 1,
+          Number(parts[2])
+        );
+        if (Number.isNaN(date.getTime())) return isoDate;
+        return date.toLocaleDateString("en-GB", {
+          day: "2-digit",
+          month: "short",
+          year: "numeric",
+        });
+      }
+
+      function escapeText(value) {
+        const div = document.createElement("div");
+        div.textContent = value == null ? "" : String(value);
+        return div.innerHTML;
+      }
+
+      async function extractErrorMessage(response, fallback) {
+        try {
+          const data = await response.json();
+          if (typeof data === "string" && data.trim()) return data;
+          if (data && typeof data.message === "string" && data.message.trim()) {
+            return data.message;
+          }
+          if (data && typeof data.error === "string" && data.error.trim()) {
+            return data.error;
+          }
+        } catch (_) {
+          // Non-JSON response
+        }
+        return fallback;
+      }
+
+      async function onRowKpiChange(selectEl) {
+        const selectedKpiId = selectEl.value;
+        const row = selectEl.closest("tr");
+        const taskId = row ? row.getAttribute("data-task-id") : null;
+        const label = row ? row.querySelector(".task-kpi-label") : null;
+        const prevKpiId = selectEl.getAttribute("data-prev-kpi-id") || "";
+        const prevLabelText = label ? label.textContent : "KPI";
+
+        if (!selectedKpiId) {
+          showToast("A valid department KPI is required for each task.");
+          if (prevKpiId) selectEl.value = prevKpiId;
+          return;
         }
 
-        function closeModal(id) {
-          document.getElementById(id).classList.remove("open");
+        const kpiName =
+          selectEl.options[selectEl.selectedIndex]?.textContent?.trim() || "KPI";
+        const taskTitle = row
+          ? row.querySelector(".primary-cell")?.textContent?.trim() || "Task"
+          : "Task";
+
+        if (!taskId) {
+          if (label) label.textContent = kpiName;
+          selectEl.setAttribute("data-prev-kpi-id", selectedKpiId);
+          showToast(`"${taskTitle}" linked to KPI "${kpiName}".`);
+          return;
         }
 
-        function selectCompanyObjective(id, name) {
-          const select = document.getElementById("parentObjective");
+        const statusSelect = row ? row.querySelector(".row-status-select") : null;
+        const dueDateAttr = row ? row.getAttribute("data-due-date") || null : null;
+        const currentStatus = statusSelect
+          ? (statusSelect.value || "TODO").toUpperCase()
+          : "TODO";
 
-          select.value = id;
-
-          document.getElementById("selectedObjectiveName").textContent = name;
-
-          document.getElementById("selectedNote").classList.add("show");
-
-          document.querySelectorAll(".select-objective").forEach((button) => {
-            button.textContent = "Select objective";
-
-            button.classList.remove("btn-primary");
-            button.classList.add("btn-outline");
+        selectEl.disabled = true;
+        try {
+          const response = await fetch(`/manager/tasks/api/${encodeURIComponent(taskId)}`, {
+            method: "PUT",
+            headers: {
+              "Content-Type": "application/json",
+              ...getCsrfHeaders(),
+            },
+            body: JSON.stringify({
+              title: taskTitle,
+              description: null,
+              kpiId: selectedKpiId,
+              dueDate: dueDateAttr,
+              status: currentStatus,
+            }),
           });
 
-          const selectedCard = document.querySelector(
-            `[data-id="${id}"] .select-objective`,
+          if (!response.ok) {
+            if (prevKpiId) selectEl.value = prevKpiId;
+            if (label) label.textContent = prevLabelText;
+            const msg = await extractErrorMessage(
+              response,
+              `Failed to update KPI for "${taskTitle}".`
+            );
+            showToast(msg);
+            return;
+          }
+
+          const updated = await response.json();
+          const resolvedKpiId = updated.kpiId || selectedKpiId;
+          const resolvedKpiName = updated.kpiName || kpiName;
+          selectEl.value = resolvedKpiId;
+          selectEl.setAttribute("data-prev-kpi-id", resolvedKpiId);
+          if (label) label.textContent = resolvedKpiName;
+          showToast(`"${taskTitle}" linked to KPI "${resolvedKpiName}".`);
+        } catch (_) {
+          if (prevKpiId) selectEl.value = prevKpiId;
+          if (label) label.textContent = prevLabelText;
+          showToast("Network error while updating linked KPI.");
+        } finally {
+          selectEl.disabled = false;
+        }
+      }
+
+      async function onRowStatusChange(selectEl) {
+        const newStatus = (selectEl.value || "TODO").toUpperCase();
+        const row = selectEl.closest("tr");
+        const taskId = row ? row.getAttribute("data-task-id") : null;
+        const kpiSelect = row ? row.querySelector(".row-kpi-select") : null;
+        const pill = row ? row.querySelector(".task-status-pill") : null;
+        const prevStatus = selectEl.getAttribute("data-prev-status") || "TODO";
+
+        if (kpiSelect && !kpiSelect.value) {
+          showToast("Task must have a valid department KPI before updating status.");
+          selectEl.value = prevStatus;
+          return;
+        }
+
+        const taskTitle = row
+          ? row.querySelector(".primary-cell")?.textContent?.trim() || "Task"
+          : "Task";
+
+        if (!taskId) {
+          if (pill) {
+            pill.className =
+              "pill task-status-pill " +
+              statusPillClass(newStatus).replace(/^pill\s*/, "");
+            pill.textContent = newStatus;
+          }
+          selectEl.setAttribute("data-prev-status", newStatus);
+          showToast(`"${taskTitle}" status updated to ${newStatus}.`);
+          return;
+        }
+
+        selectEl.disabled = true;
+        try {
+          const response = await fetch(
+            `/manager/tasks/api/${encodeURIComponent(taskId)}/status`,
+            {
+              method: "PATCH",
+              headers: {
+                "Content-Type": "application/json",
+                ...getCsrfHeaders(),
+              },
+              body: JSON.stringify({ status: newStatus }),
+            }
           );
 
-          if (selectedCard) {
-            selectedCard.textContent = "✓ Selected";
-
-            selectedCard.classList.remove("btn-outline");
-            selectedCard.classList.add("btn-primary");
+          if (!response.ok) {
+            selectEl.value = prevStatus;
+            const msg = await extractErrorMessage(
+              response,
+              `Failed to update status for "${taskTitle}".`
+            );
+            showToast(msg);
+            return;
           }
+
+          const updated = await response.json();
+          const resolvedStatus = (updated.status || newStatus).toUpperCase();
+          selectEl.value = resolvedStatus;
+          selectEl.setAttribute("data-prev-status", resolvedStatus);
+          if (pill) {
+            pill.className =
+              "pill task-status-pill " +
+              statusPillClass(resolvedStatus).replace(/^pill\s*/, "");
+            pill.textContent = resolvedStatus;
+          }
+          showToast(`"${taskTitle}" status updated to ${resolvedStatus}.`);
+        } catch (_) {
+          selectEl.value = prevStatus;
+          showToast("Network error while updating task status.");
+        } finally {
+          selectEl.disabled = false;
+        }
+      }
+
+      function appendTaskRow({
+        id,
+        title,
+        description,
+        kpiId,
+        kpiName,
+        assignees,
+        dueDate,
+        status,
+      }) {
+        const normalizedStatus = (status || "TODO").toUpperCase();
+        const tbody = document.getElementById("tasksTableBody");
+        if (!tbody) return;
+
+        const emptyRow = document.getElementById("emptyTasksRow");
+        if (emptyRow) emptyRow.remove();
+
+        const chipsHtml =
+          assignees && assignees.length > 0
+            ? `<div class="assignee-chips">${assignees
+                .map((person) => {
+                  const name = person.name || person.fullName || "Employee";
+                  const initial = name.trim().charAt(0).toUpperCase() || "E";
+                  return `<span class="assignee-chip"><span class="mini-av">${escapeText(
+                    initial
+                  )}</span><span>${escapeText(name)}</span></span>`;
+                })
+                .join("")}</div>`
+            : `<span class="sub-cell">Unassigned</span>`;
+
+        const kpiOptionsHtml = getAvailableKpis()
+          .map(
+            (k) =>
+              `<option value="${escapeText(k.id)}"${
+                String(k.id) === String(kpiId) ? " selected" : ""
+              }>${escapeText(k.name)}</option>`
+          )
+          .join("");
+
+        const statusOptionsHtml = TASK_STATUSES.map(
+          (st) =>
+            `<option value="${escapeText(st)}"${
+              st === normalizedStatus ? " selected" : ""
+            }>${escapeText(st)}</option>`
+        ).join("");
+
+        const tr = document.createElement("tr");
+        if (id) {
+          tr.setAttribute("data-task-id", id);
+        }
+        if (dueDate) {
+          tr.setAttribute("data-due-date", dueDate);
+        }
+        tr.innerHTML = `
+          <td>
+            <div class="primary-cell">${escapeText(title)}</div>
+            ${
+              description
+                ? `<div class="sub-cell">${escapeText(description)}</div>`
+                : ""
+            }
+          </td>
+          <td>
+            <div class="task-controls-stack">
+              <span class="tag blue task-kpi-label">${escapeText(kpiName)}</span>
+              <select
+                class="row-select row-kpi-select"
+                aria-label="Edit linked department KPI"
+                data-prev-kpi-id="${escapeText(kpiId || "")}"
+                onchange="onRowKpiChange(this)"
+              >
+                ${kpiOptionsHtml}
+              </select>
+            </div>
+          </td>
+          <td>${chipsHtml}</td>
+          <td>${escapeText(formatDisplayDate(dueDate))}</td>
+          <td>
+            <div class="status-control">
+              <span class="pill task-status-pill ${statusPillClass(
+                normalizedStatus
+              ).replace(/^pill\s*/, "")}">${escapeText(normalizedStatus)}</span>
+              <select
+                class="row-select row-status-select"
+                aria-label="Modify task status"
+                data-prev-status="${escapeText(normalizedStatus)}"
+                onchange="onRowStatusChange(this)"
+              >
+                ${statusOptionsHtml}
+              </select>
+            </div>
+          </td>
+        `;
+
+        tbody.prepend(tr);
+      }
+
+      async function submitAssignTaskForm(event) {
+        event.preventDefault();
+        const titleInput = document.getElementById("taskTitle");
+        const descInput = document.getElementById("taskDescription");
+        const kpiSelect = document.getElementById("taskKpiId");
+        const assigneeSelect = document.getElementById("taskAssignees");
+        const dueDateInput = document.getElementById("taskDueDate");
+
+        const title = titleInput ? titleInput.value.trim() : "";
+        const description = descInput ? descInput.value.trim() : "";
+        const kpiId = kpiSelect ? kpiSelect.value : "";
+        const kpiName =
+          kpiSelect && kpiSelect.selectedIndex >= 0
+            ? kpiSelect.options[kpiSelect.selectedIndex].textContent.trim()
+            : "";
+        const dueDate = dueDateInput && dueDateInput.value ? dueDateInput.value : null;
+
+        const selectedOptions = assigneeSelect
+          ? Array.from(assigneeSelect.selectedOptions)
+          : [];
+
+        if (!title) {
+          showToast("Please enter a task title.");
+          return;
+        }
+        if (!kpiId) {
+          showToast("Please select a department KPI.");
+          return;
+        }
+        if (selectedOptions.length === 0) {
+          showToast("Please select at least one employee.");
+          return;
         }
 
-        document.querySelectorAll(".modal-backdrop").forEach((backdrop) => {
-          backdrop.addEventListener("click", (event) => {
-            if (event.target === backdrop) {
-              backdrop.classList.remove("open");
-            }
-          });
+        const assigneeIds = selectedOptions.map((opt) => opt.value);
+        const fallbackAssignees = selectedOptions.map((opt) => {
+          const rawLabel = opt.textContent.trim();
+          const nameOnly = rawLabel.replace(/\s*\([^)]*\)\s*$/, "").trim();
+          return { id: opt.value, name: nameOnly || rawLabel };
         });
-      </script>
-    </body>
-  </html>
+
+        const submitBtn = event.submitter || event.target.querySelector('button[type="submit"]');
+        if (submitBtn) submitBtn.disabled = true;
+
+        try {
+          const response = await fetch("/manager/tasks/api/assign", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              ...getCsrfHeaders(),
+            },
+            body: JSON.stringify({
+              title,
+              description: description || null,
+              kpiId,
+              assigneeIds,
+              dueDate,
+            }),
+          });
+
+          if (!response.ok) {
+            const msg = await extractErrorMessage(
+              response,
+              "Failed to assign task."
+            );
+            showToast(msg);
+            return;
+          }
+
+          const created = await response.json();
+          appendTaskRow({
+            id: created.id,
+            title: created.title || title,
+            description: created.description ?? description,
+            kpiId: created.kpiId || kpiId,
+            kpiName: created.kpiName || kpiName,
+            assignees:
+              created.assignees && created.assignees.length > 0
+                ? created.assignees
+                : fallbackAssignees,
+            dueDate: created.dueDate || dueDate,
+            status: created.status || "TODO",
+          });
+
+          document.getElementById("assignTaskForm")?.reset();
+          closeModal("assignTaskModal");
+          showToast(
+            `Task "${created.title || title}" linked to KPI "${
+              created.kpiName || kpiName
+            }" with status ${created.status || "TODO"}.`
+          );
+        } catch (_) {
+          showToast("Network error while assigning task.");
+        } finally {
+          if (submitBtn) submitBtn.disabled = false;
+        }
+      }
+
+      async function submitObjectiveForm(event) {
+        event.preventDefault();
+        const title = document.getElementById("objTitle")?.value.trim() || "";
+        const description =
+          document.getElementById("objDescription")?.value.trim() || "";
+        const startDate = document.getElementById("objStartDate")?.value || "";
+        const endDate = document.getElementById("objEndDate")?.value || "";
+        const parentObjectiveId =
+          document.getElementById("objParentId")?.value || null;
+
+        if (!title) {
+          showToast("Please enter an objective title.");
+          return;
+        }
+        if (!startDate || !endDate) {
+          showToast("Start date and end date are required.");
+          return;
+        }
+        if (endDate < startDate) {
+          showToast("End date cannot be before start date.");
+          return;
+        }
+
+        const submitBtn = event.submitter || event.target.querySelector('button[type="submit"]');
+        if (submitBtn) submitBtn.disabled = true;
+
+        try {
+          const response = await fetch("/api/manager/objectives", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              ...getCsrfHeaders(),
+            },
+            body: JSON.stringify({
+              title,
+              description: description || null,
+              startDate: startDate || null,
+              endDate: endDate || null,
+              parentObjectiveId: parentObjectiveId || null,
+            }),
+          });
+
+          if (!response.ok) {
+            const msg = await extractErrorMessage(
+              response,
+              "Failed to create department objective."
+            );
+            showToast(msg);
+            return;
+          }
+
+          const created = await response.json();
+          document.getElementById("objectiveForm")?.reset();
+          const note = document.getElementById("selectedNote");
+          if (note) note.classList.remove("show");
+          closeModal("objectiveModal");
+          showToast(`Objective "${created.title || title}" created.`);
+          window.location.hash = "department-objectives";
+          window.location.reload();
+        } catch (_) {
+          showToast("Network error while creating department objective.");
+        } finally {
+          if (submitBtn) submitBtn.disabled = false;
+        }
+      }
+
+      function appendKpiRow({ id, name, objectiveName, ownerName, targetValue, direction, status }) {
+        const tbody = document.querySelector("#kpiTable tbody");
+        if (!tbody) return;
+
+        const emptyRow = tbody.querySelector("tr td.empty-state")?.closest("tr");
+        if (emptyRow) emptyRow.remove();
+
+        const normalizedStatus = (status || "ACTIVE").toUpperCase();
+        const pillClass = normalizedStatus === "ACTIVE" ? "pill ontrack" : "pill behind";
+
+        let dirHtml = escapeText(direction || "");
+        if (direction === "HIGHER_IS_BETTER") dirHtml = "Increase &#8593;";
+        else if (direction === "LOWER_IS_BETTER") dirHtml = "Decrease &#8595;";
+
+        const tr = document.createElement("tr");
+        if (id) tr.setAttribute("data-kpi-id", id);
+        tr.innerHTML = `
+          <td><div class="primary-cell">${escapeText(name)}</div></td>
+          <td>${escapeText(objectiveName || "Objective")}</td>
+          <td>${escapeText(ownerName || "Unassigned")}</td>
+          <td><span>${escapeText(targetValue)}</span></td>
+          <td><span class="sub-cell">No Data</span></td>
+          <td>${dirHtml}</td>
+          <td><span class="${pillClass}">${escapeText(normalizedStatus)}</span></td>
+        `;
+        tbody.prepend(tr);
+      }
+
+      async function submitKpiForm(event) {
+        event.preventDefault();
+        const name = document.getElementById("kpiName")?.value.trim() || "";
+        const targetRaw = document.getElementById("kpiTarget")?.value || "";
+        const unit = document.getElementById("kpiUnit")?.value.trim() || "";
+        const direction = document.getElementById("kpiDirection")?.value || "HIGHER_IS_BETTER";
+        const objectiveId = document.getElementById("kpiObjectiveId")?.value || "";
+
+        if (!name) {
+          showToast("Please enter a KPI name.");
+          return;
+        }
+        if (targetRaw === "" || Number.isNaN(Number(targetRaw)) || Number(targetRaw) < 0) {
+          showToast("Please enter a valid non-negative target value.");
+          return;
+        }
+        if (!unit) {
+          showToast("Please enter a measurement unit.");
+          return;
+        }
+        if (!objectiveId) {
+          showToast("Please select a department objective.");
+          return;
+        }
+
+        const submitBtn = event.submitter || event.target.querySelector('button[type="submit"]');
+        if (submitBtn) submitBtn.disabled = true;
+
+        try {
+          const response = await fetch("/manager/kpis/api", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              ...getCsrfHeaders(),
+            },
+            body: JSON.stringify({
+              name,
+              description: null,
+              targetValue: Number(targetRaw),
+              unit,
+              frequency: "MONTHLY",
+              direction,
+              objectiveId,
+              ownerId: null,
+            }),
+          });
+
+          if (!response.ok) {
+            const msg = await extractErrorMessage(response, "Failed to save KPI.");
+            showToast(msg);
+            return;
+          }
+
+          const created = await response.json();
+          const objSelect = document.getElementById("kpiObjectiveId");
+          const fallbackObjName =
+            objSelect && objSelect.selectedIndex >= 0
+              ? objSelect.options[objSelect.selectedIndex].textContent.trim()
+              : "Objective";
+
+          appendKpiRow({
+            id: created.id,
+            name: created.name || name,
+            objectiveName: created.objectiveName || fallbackObjName,
+            ownerName: created.ownerName,
+            targetValue: created.targetValue != null ? created.targetValue : targetRaw,
+            direction: created.direction || direction,
+            status: created.status || "ACTIVE",
+          });
+
+          const taskKpiSelect = document.getElementById("taskKpiId");
+          if (taskKpiSelect && created.id) {
+            const exists = Array.from(taskKpiSelect.options).some(
+              (o) => String(o.value) === String(created.id)
+            );
+            if (!exists) {
+              const opt = document.createElement("option");
+              opt.value = created.id;
+              opt.textContent = created.name || name;
+              taskKpiSelect.appendChild(opt);
+            }
+          }
+
+          if (created.id) {
+            document.querySelectorAll("#tasksTableBody select.row-kpi-select").forEach((sel) => {
+              const alreadyPresent = Array.from(sel.options).some(
+                (o) => String(o.value) === String(created.id)
+              );
+              if (!alreadyPresent) {
+                const rowOpt = document.createElement("option");
+                rowOpt.value = created.id;
+                rowOpt.textContent = created.name || name;
+                sel.appendChild(rowOpt);
+              }
+            });
+          }
+
+          document.getElementById("kpiForm")?.reset();
+          closeModal("kpiModal");
+          showToast(`KPI "${created.name || name}" created.`);
+        } catch (_) {
+          showToast("Network error while saving KPI.");
+        } finally {
+          if (submitBtn) submitBtn.disabled = false;
+        }
+      }
+    </script>
+  </body>
 </html>

@@ -10,10 +10,12 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import com.yourapp.model.entity.KPI;
+import com.yourapp.model.enums.KPIStatus;
 
 // @Repository
 public interface KpiRepository extends JpaRepository<KPI, UUID> {
     List<KPI> findAllByTenantId(UUID tenantId);
+
     // Safe single lookup (edit, delete, and attaching a KpiValue to its KPI)
     Optional<KPI> findByIdAndTenantId(UUID id, UUID tenantId);
 
@@ -38,6 +40,7 @@ public interface KpiRepository extends JpaRepository<KPI, UUID> {
     // Used when deleting an objective, to check whether KPIs still depend on it
     boolean existsByTenantIdAndObjectiveId(UUID tenantId, UUID objectiveId);
 
-    List<KPI> findByTenantIdAndObjectiveIdAndStatus(UUID tenantId, UUID objectiveId, String status);
+    List<KPI> findByTenantIdAndObjectiveIdAndKpiStatus(UUID tenantId, UUID objectiveId, KPIStatus kpiStatus);
+
     List<KPI> findByTenantIdAndObjectiveDepartmentId(UUID tenantId, UUID departmentId);
 }

@@ -1,7 +1,9 @@
 package com.yourapp.dto.manager;
+
 import java.util.List;
 
 import com.yourapp.dto.objective.ObjectiveDTO;
+import com.yourapp.dto.task.ManagerTaskDTO;
 import com.yourapp.dto.team.TeamMemberDTO;
 
 public record ManagerDashboardResponse(
@@ -12,12 +14,14 @@ public record ManagerDashboardResponse(
     List<ObjectiveDTO> companyObjectives,
     List<ObjectiveDTO> departmentObjectives,
 
-    // Add the list of KPIs and team members
+    List<ManagerTaskDTO> departmentTasks,
+
     List<ManagerKpiDTO> kpis,
     List<TeamMemberDTO> teamMembers,
 
     int teamMembersCount,
     int departmentObjectivesCount,
+    int departmentTasksCount,
     long activeKpisCount,
     long needsAttentionCount
 ) {}

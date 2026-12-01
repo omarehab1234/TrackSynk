@@ -6,7 +6,6 @@ import java.util.UUID;
 
 import jakarta.validation.constraints.FutureOrPresent;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
@@ -26,8 +25,10 @@ public class CreateObjectiveRequest {
     @NotNull(message = "End date is required")
     private LocalDate endDate;
 
-    @NotEmpty(message = "Select at least one department")
     private List<UUID> departmentIds;
+
+    // Optional parent objective (e.g., an aligned company/parent objective in the same tenant)
+    private UUID parentObjectiveId;
 
     public CreateObjectiveRequest() {}
 
@@ -69,5 +70,13 @@ public class CreateObjectiveRequest {
 
     public void setDepartmentIds(List<UUID> departmentIds) {
         this.departmentIds = departmentIds;
+    }
+
+    public UUID getParentObjectiveId() {
+        return parentObjectiveId;
+    }
+
+    public void setParentObjectiveId(UUID parentObjectiveId) {
+        this.parentObjectiveId = parentObjectiveId;
     }
 }

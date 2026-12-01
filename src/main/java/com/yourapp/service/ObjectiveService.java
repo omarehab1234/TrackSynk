@@ -1,4 +1,3 @@
-
 package com.yourapp.service;
 
 import java.util.ArrayList;
@@ -14,6 +13,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.yourapp.dto.objective.CreateObjectiveRequest;
+import com.yourapp.dto.objective.ObjectiveDTO;
 import com.yourapp.model.entity.Department;
 import com.yourapp.model.entity.Objective;
 import com.yourapp.model.entity.User;
@@ -37,44 +37,98 @@ public class ObjectiveService {
     // EXECUTIVE: CREATE COMPANY OBJECTIVE
     // ==========================================
 
-        @Transactional
-        public void createExecutiveObjective(CreateObjectiveRequest request) {
+    @Transactional
+    public void createExecutiveObjective(CreateObjectiveRequest request) {
 
-                validateObjectiveDates(request);
+        validateRequiredObjectiveDates(request);
 
-                User executive = getCurrentExecutive();
+        User executive = getCurrentExecutive();
 
-                UUID tenantId = executive.getTenantId();
+        UUID tenantId = executive.getTenantId();
 
-                List<Department> departments =
-                        getAndValidateDepartments(
-                                request.getDepartmentIds(),
-                                tenantId
-                        );
+        List<Department> departments =
+                getAndValidateDepartments(
+                        request.getDepartmentIds(),
+                        tenantId
+                );
 
-                Objective parent = createParentObjective(request, executive);
+        Objective parent = createParentObjective(request, executive);
 
-                parent.setTenantId(tenantId);
+        parent.setTenantId(tenantId);
 
-                objectiveRepository.save(parent);
+        objectiveRepository.save(parent);
 
-                List<Objective> children =
-                        createDepartmentObjectives(
-                                request,
-                                departments,
-                                parent,
-                                executive
-                        );
+        List<Objective> children =
+                createDepartmentObjectives(
+                        request,
+                        departments,
+                        parent,
+                        executive
+                );
 
-                children.forEach(child -> child.setTenantId(tenantId));
+        children.forEach(child -> child.setTenantId(tenantId));
 
-                objectiveRepository.saveAll(children);
+        objectiveRepository.saveAll(children);
+    }
+
+    // ==========================================
+    // DEPARTMENT MANAGER: CREATE DEPARTMENT OBJECTIVE
+    // ==========================================
+
+    @Transactional
+    public ObjectiveDTO createDepartmentObjective(CreateObjectiveRequest request) {
+
+        validateRequiredObjectiveDates(request);
+
+        User manager = getCurrentDepartmentManager();
+        UUID tenantId = manager.getTenantId();
+        Department department = manager.getDepartment();
+
+        if (tenantId == null) {
+            throw new IllegalStateException("Manager is not assigned to a tenant");
         }
+
+        if (department == null) {
+            throw new IllegalStateException("Manager is not assigned to a department");
+        }
+
+        if (department.getTenantId() != null && !tenantId.equals(department.getTenantId())) {
+            throw new AccessDeniedException("Department belongs to a different tenant");
+        }
+
+        Objective parentObjective = null;
+        if (request.getParentObjectiveId() != null) {
+            parentObjective = objectiveRepository
+                    .findByIdAndTenantId(request.getParentObjectiveId(), tenantId)
+                    .orElseThrow(() -> new IllegalArgumentException(
+                            "Selected parent objective does not exist in your organization"
+                    ));
+        }
+
+        Objective objective = new Objective();
+        objective.setTitle(request.getTitle().trim());
+        objective.setDescription(request.getDescription());
+        objective.setStartDate(request.getStartDate());
+        objective.setEndDate(request.getEndDate());
+        objective.setStatus(ObjectiveStatus.UNCOMPLETED);
+        objective.setDepartment(department);
+        objective.setParentObjective(parentObjective);
+        objective.setCreatedBy(manager);
+        objective.setTenantId(tenantId);
+
+        Objective saved = objectiveRepository.save(objective);
+        return toObjectiveDTO(saved);
+    }
+
     // ==========================================
     // 1. VALIDATE DATES
     // ==========================================
 
-    private void validateObjectiveDates(CreateObjectiveRequest request) {
+    private void validateRequiredObjectiveDates(CreateObjectiveRequest request) {
+
+        if (request.getStartDate() == null || request.getEndDate() == null) {
+            throw new IllegalArgumentException("Start date and end date are required");
+        }
 
         if (request.getEndDate().isBefore(request.getStartDate())) {
             throw new IllegalArgumentException(
@@ -84,7 +138,7 @@ public class ObjectiveService {
     }
 
     // ==========================================
-    // 2. GET AUTHENTICATED EXECUTIVE
+    // 2. GET AUTHENTICATED USERS
     // ==========================================
 
     private User getCurrentExecutive() {
@@ -105,6 +159,30 @@ public class ObjectiveService {
         if (user.getRole() != Role.EXECUTIVE) {
             throw new AccessDeniedException(
                     "Only executives can create company objectives"
+            );
+        }
+
+        return user;
+    }
+
+    private User getCurrentDepartmentManager() {
+
+        Authentication authentication =
+                SecurityContextHolder.getContext().getAuthentication();
+
+        if (authentication == null || !authentication.isAuthenticated()) {
+            throw new IllegalStateException("User is not authenticated");
+        }
+
+        String email = authentication.getName();
+
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() ->
+                        new IllegalArgumentException("User not found"));
+
+        if (user.getRole() != Role.DEPARTMENT_MANAGER) {
+            throw new AccessDeniedException(
+                    "Only department managers can create department objectives"
             );
         }
 
@@ -213,5 +291,23 @@ public class ObjectiveService {
         }
 
         return children;
+    }
+
+    // ==========================================
+    // 6. DTO MAPPING
+    // ==========================================
+
+    private ObjectiveDTO toObjectiveDTO(Objective objective) {
+        Objective parent = objective.getParentObjective();
+        return new ObjectiveDTO(
+                objective.getId(),
+                objective.getTitle(),
+                objective.getDescription(),
+                objective.getStartDate(),
+                objective.getEndDate(),
+                objective.getStatus(),
+                parent != null ? parent.getId() : null,
+                parent != null ? parent.getTitle() : null
+        );
     }
 }

@@ -40,7 +40,7 @@ public class Objective extends TenantBaseEntity {
 
     // Null department means this is a company-wide objective.
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "department_id" , nullable = false)
+    @JoinColumn(name = "department_id")
     private Department department;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)

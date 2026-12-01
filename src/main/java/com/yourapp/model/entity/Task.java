@@ -24,6 +24,10 @@ public class Task extends TenantBaseEntity {
     @Column(name = "due_date")
     private LocalDate dueDate;
 
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "kpi_id", nullable = false)
+    private KPI kpi;
+
     // Nullable until the task is assigned.
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(
@@ -47,6 +51,8 @@ public class Task extends TenantBaseEntity {
     public void setStatus(TaskStatus status) { this.status = status; }
     public LocalDate getDueDate() { return dueDate; }
     public void setDueDate(LocalDate dueDate) { this.dueDate = dueDate; }
+    public KPI getKpi() { return kpi; }
+    public void setKpi(KPI kpi) { this.kpi = kpi; }
     public Set<User> getAssignedUsers() {
         return assignedUsers;
     }

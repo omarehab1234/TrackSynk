@@ -24,11 +24,16 @@ public interface ObjectiveRepository extends JpaRepository<Objective, UUID> {
 
     // Check whether an objective has sub-objectives
     boolean existsByTenantIdAndParentObjective_Id(UUID tenantId, UUID parentId);
+
     List<Objective> findByTenantId(UUID tenantId);
+
     boolean existsByTenantIdAndDepartment_Id(UUID tenantId, UUID departmentId);
+
     // Safe single lookup (edit, archive, delete): only within the tenant
     Optional<Objective> findByIdAndTenantId(UUID id, UUID tenantId);
+
     long countByTenantIdAndStatus(UUID tenantId, ObjectiveStatus status);
+
     // Yes/no check that an objective belongs to the tenant, without loading it
     boolean existsByIdAndTenantId(UUID id, UUID tenantId);
 
@@ -46,10 +51,7 @@ public interface ObjectiveRepository extends JpaRepository<Objective, UUID> {
     List<Objective> findVisibleToDepartment(@Param("tenantId") UUID tenantId,
                                             @Param("departmentId") UUID departmentId);
 
-    // Used when deleting a department, to check whether objectives still point to it
-    boolean existsByTenantIdAndDepartmentId(UUID tenantId, UUID departmentId);
+    List<Objective> findByTenantIdAndDepartmentIdAndParentObjectiveIsNotNull(UUID tenantId, UUID departmentId);
 
-    List<Objective> findByTenantIdAndDepartmentIdAndParentObjectiveIsNotNull(UUID tenantId,UUID departmentId);
-    
-    List<Objective> findByTenantIdAndDepartmentIdAndParentObjectiveIsNull(UUID tenantId,UUID departmentId);
+    List<Objective> findByTenantIdAndDepartmentIdAndParentObjectiveIsNull(UUID tenantId, UUID departmentId);
 }
