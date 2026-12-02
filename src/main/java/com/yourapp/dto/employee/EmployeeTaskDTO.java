@@ -4,13 +4,13 @@ import java.time.LocalDate;
 import java.util.UUID;
 
 import com.yourapp.model.enums.TaskStatus;
-public class EmployeeTaskDTO {
+public record EmployeeTaskDTO (
 
-    private UUID id;
-    private String title;
-    private String description;
+    UUID id,
+    String title,
+    String description,
 
-    private LocalDate dueDate;
+    LocalDate dueDate,
 
-    private TaskStatus status;
-}
+    TaskStatus status
+){}

@@ -36,11 +36,13 @@ public interface KpiRepository extends JpaRepository<KPI, UUID> {
             """)
     List<KPI> findByDepartment(@Param("tenantId") UUID tenantId,
                                @Param("departmentId") UUID departmentId);
-
+    
     // Used when deleting an objective, to check whether KPIs still depend on it
     boolean existsByTenantIdAndObjectiveId(UUID tenantId, UUID objectiveId);
 
     List<KPI> findByTenantIdAndObjectiveIdAndKpiStatus(UUID tenantId, UUID objectiveId, KPIStatus kpiStatus);
 
     List<KPI> findByTenantIdAndObjectiveDepartmentId(UUID tenantId, UUID departmentId);
+    List<KPI> findAllByTenantIdAndOwner_Id(UUID tenantId, UUID ownerId);
+    List<KPI> findAllByTenantIdAndObjective_Department_Id(UUID tenantId, UUID departmentId);
 }

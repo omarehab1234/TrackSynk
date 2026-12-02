@@ -956,48 +956,7 @@
         </section>
 
 
-        <!-- MANAGER FEEDBACK -->
-
-        <section class="panel">
-
-            <div class="panel-header">
-
-                <h2>Manager Feedback</h2>
-
-            </div>
-
-            <div th:if="${dashboard.latestFeedback != null}"
-                 class="feedback">
-
-                <p th:text="${dashboard.latestFeedback.comment}">
-                    Manager feedback will appear here.
-                </p>
-
-                <small>
-                    From:
-                    <strong th:text="${dashboard.latestFeedback.managerName}">
-                        Manager
-                    </strong>
-
-                    <span> · </span>
-
-                    <span th:text="${dashboard.latestFeedback.date != null
-                        ? #temporals.format(dashboard.latestFeedback.date, 'dd MMM yyyy')
-                        : ''}">
-                    </span>
-                </small>
-
-            </div>
-
-            <div th:if="${dashboard.latestFeedback == null}"
-                 class="empty">
-
-                No feedback available yet.
-
-            </div>
-
-        </section>
-
+       
     </main>
 
 </div>

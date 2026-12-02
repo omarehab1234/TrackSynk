@@ -2,22 +2,23 @@ package com.yourapp.dto.employee;
 
 import java.math.BigDecimal;
 import java.util.List;
-public class EmployeeDashboardResponse {
 
-    private String employeeName;
-    private String departmentName;
+public record  EmployeeDashboardResponse (
 
-    private BigDecimal kpiPerformance;
+    String employeeName,
+    String departmentName,
 
-    private long totalTasks;
-    private long completedTasks;
-    private long inProgressTasks;
+    BigDecimal kpiPerformance,
 
-    private List<EmployeeKpiDTO> kpis;
+    long totalTasks,
+    long completedTasks,
+    long inProgressTasks,
 
-    private List<EmployeeObjectiveDTO> departmentObjectives;
+    List<EmployeeKpiDTO> kpis,
 
-    private List<EmployeeTaskDTO> tasks;
+    List<EmployeeObjectiveDTO> departmentObjectives,
 
-    // private EmployeeFeedbackDTO latestFeedback;
+    List<EmployeeTaskDTO> tasks
+    
+){
 }

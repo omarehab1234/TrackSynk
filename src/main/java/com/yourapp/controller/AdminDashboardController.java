@@ -23,6 +23,8 @@ import com.yourapp.model.entity.Department;
 import com.yourapp.model.enums.Role;
 import com.yourapp.security.CustomUserDetails;
 import com.yourapp.service.DepartmentService;
+import com.yourapp.service.EmployeeDashboardService;
+import com.yourapp.service.EmployeeTaskService;
 import com.yourapp.service.ExecutiveService;
 import com.yourapp.service.ManagerDashboardService;
 import com.yourapp.service.TenantService;
@@ -33,20 +35,26 @@ import jakarta.validation.constraints.NotNull;
 @Controller
 public class AdminDashboardController {
 
+    private  final EmployeeDashboardService employeeDashboardService;
     private final TenantService tenantService;
     private final DepartmentService departmentService;
     private final ExecutiveService executiveService;
     private final ManagerDashboardService managerDashboardService;
+    private final EmployeeTaskService employeeTaskService;
 
     public AdminDashboardController(
             TenantService tenantService,
             DepartmentService departmentService,
             ExecutiveService executiveService,
-            ManagerDashboardService managerDashboardService) {
+            ManagerDashboardService managerDashboardService,
+            EmployeeDashboardService employeeDashboardService,
+            EmployeeTaskService employeeTaskService) {
         this.tenantService = tenantService;
         this.departmentService = departmentService;
         this.executiveService = executiveService;
         this.managerDashboardService = managerDashboardService;
+        this.employeeDashboardService = employeeDashboardService;
+        this.employeeTaskService = employeeTaskService;
     }
 
     public record ApproveJoinRequest(
@@ -102,7 +110,15 @@ public class AdminDashboardController {
         }
 
         if (Role.EMPLOYEE.name().equals(role)) {
-            return "company/EmployeeDashboard";
+            UUID userId = userDetails.getUserId();
+            UUID tenantId = userDetails.getTenantId();
+
+            model.addAttribute(
+                "dashboard",
+                employeeDashboardService.getEmployeeDashboard(tenantId, userId)
+            );
+
+        return "company/employee-dashboard";
         }
 
         return "redirect:/login";

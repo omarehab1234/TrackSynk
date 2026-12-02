@@ -25,4 +25,12 @@ public interface KpiValueRepository extends JpaRepository<KpiValue, UUID> {
     // submittedBy is LAZY, so load it here.
     @EntityGraph(attributePaths = {"submittedBy"})
     List<KpiValue> findByTenantIdAndKpiIdOrderByRecordedAtDesc(UUID tenantId, UUID kpiId);
-}
+    // Scenario A: Latest value submitted by THIS employee for the department KPI
+    Optional<KpiValue> findFirstByTenantIdAndKpi_IdAndSubmittedBy_IdOrderByRecordedAtDesc(
+            UUID tenantId, UUID kpiId, UUID submittedById);
+
+    // Scenario B: Latest value submitted by ANYONE for the department KPI
+    Optional<KpiValue> findFirstByTenantIdAndKpi_IdOrderByRecordedAtDesc(
+            UUID tenantId, UUID kpiId);
+
+    }

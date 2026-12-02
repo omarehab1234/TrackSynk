@@ -58,4 +58,26 @@ public interface TaskRepository extends JpaRepository<Task, UUID> {
     );
 
     long countByTenantIdAndStatus(UUID tenantId, TaskStatus status);
+
+    List<Task> findAllByTenantIdAndAssignedUsers_Id(
+        UUID tenantId,
+        UUID userId
+    );
+
+    Optional<Task> findByIdAndTenantIdAndAssignedUsers_Id(
+        UUID taskId,
+        UUID tenantId,
+        UUID userId
+    );
+
+    long countByTenantIdAndAssignedUsers_Id(
+        UUID tenantId,
+        UUID userId
+    );
+
+    long countByTenantIdAndAssignedUsers_IdAndStatus(
+        UUID tenantId,
+        UUID userId,
+        TaskStatus status
+    );
 }
