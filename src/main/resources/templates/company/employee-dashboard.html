@@ -1,0 +1,1006 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TrackSynk | Employee Dashboard</title>
+
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-dark: #4338ca;
+            --primary-soft: #eef2ff;
+            --background: #f8fafc;
+            --surface: #ffffff;
+            --text: #1e293b;
+            --muted: #64748b;
+            --border: #e2e8f0;
+            --green: #16a34a;
+            --red: #dc2626;
+            --orange: #d97706;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Inter, Arial, sans-serif;
+            background: var(--background);
+            color: var(--text);
+        }
+
+        .app {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* SIDEBAR */
+
+        .sidebar {
+            width: 250px;
+            background: #171c35;
+            color: white;
+            padding: 28px 18px;
+            flex-shrink: 0;
+        }
+
+        .brand {
+            font-size: 25px;
+            font-weight: 800;
+            margin-bottom: 10px;
+        }
+
+        .brand span {
+            color: #818cf8;
+        }
+
+        .workspace {
+            font-size: 12px;
+            color: #a5b4fc;
+            margin: 15px 0 35px;
+        }
+
+        .nav-label {
+            color: #94a3b8;
+            font-size: 11px;
+            font-weight: 700;
+            margin: 25px 0 12px;
+            letter-spacing: 1px;
+        }
+
+        .nav a {
+            display: block;
+            color: #cbd5e1;
+            text-decoration: none;
+            padding: 12px 14px;
+            border-radius: 9px;
+            margin-bottom: 7px;
+            font-size: 14px;
+            transition: .2s;
+        }
+
+        .nav a:hover,
+        .nav a.active {
+            background: #3730a3;
+            color: white;
+        }
+
+        /* MAIN */
+
+        .main {
+            flex: 1;
+            min-width: 0;
+            padding: 30px 35px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .topbar h1 {
+            font-size: 25px;
+            margin-bottom: 7px;
+        }
+
+        .subtitle {
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        .profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            background: var(--primary-soft);
+            color: var(--primary);
+            display: grid;
+            place-items: center;
+            border-radius: 50%;
+            font-weight: 700;
+        }
+
+        /* CARDS */
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 18px;
+            margin-bottom: 28px;
+        }
+
+        .stat-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 22px;
+            border-radius: 13px;
+        }
+
+        .stat-title {
+            color: var(--muted);
+            font-size: 13px;
+            margin-bottom: 13px;
+        }
+
+        .stat-value {
+            font-size: 29px;
+            font-weight: 750;
+        }
+
+        .stat-note {
+            color: var(--muted);
+            font-size: 12px;
+            margin-top: 7px;
+        }
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1.4fr) minmax(280px, .8fr);
+            gap: 22px;
+            margin-bottom: 24px;
+        }
+
+        .panel {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            padding: 22px;
+            margin-bottom: 22px;
+            min-width: 0;
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            gap: 12px;
+        }
+
+        .panel-header h2 {
+            font-size: 17px;
+        }
+
+        .view-link {
+            color: var(--primary);
+            font-size: 12px;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        /* KPI */
+
+        .kpi-item {
+            margin-bottom: 22px;
+        }
+
+        .kpi-top {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 10px;
+        }
+
+        .kpi-name {
+            font-weight: 650;
+            font-size: 14px;
+        }
+
+        .kpi-value {
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .progress-track {
+            background: #e2e8f0;
+            height: 8px;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--primary);
+            border-radius: 20px;
+        }
+
+        .kpi-target {
+            display: flex;
+            justify-content: space-between;
+            color: var(--muted);
+            font-size: 11px;
+            margin-top: 7px;
+        }
+
+        /* OBJECTIVES */
+
+        .objective {
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 16px;
+            margin-bottom: 13px;
+        }
+
+        .objective h3 {
+            font-size: 14px;
+            margin-bottom: 9px;
+        }
+
+        .objective p {
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.6;
+            margin-bottom: 13px;
+        }
+
+        .objective-meta {
+            font-size: 11px;
+            color: var(--muted);
+            margin-bottom: 12px;
+        }
+
+        /* TASKS */
+
+        .task-list {
+            display: flex;
+            flex-direction: column;
+            gap: 13px;
+        }
+
+        .task {
+            border: 1px solid var(--border);
+            border-radius: 11px;
+            padding: 17px;
+        }
+
+        .task-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 15px;
+        }
+
+        .task h3 {
+            font-size: 14px;
+            margin-bottom: 7px;
+        }
+
+        .task-description {
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        .task-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-top: 13px;
+            font-size: 11px;
+            color: var(--muted);
+        }
+
+        /* BADGES */
+
+        .badge {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .badge-todo {
+            background: #f1f5f9;
+            color: #475569;
+        }
+
+        .badge-progress {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .badge-blocked {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .badge-done {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .badge-cancelled {
+            background: #e2e8f0;
+            color: #475569;
+        }
+
+        .priority {
+            font-weight: 700;
+        }
+
+        .priority-HIGH {
+            color: var(--red);
+        }
+
+        .priority-MEDIUM {
+            color: var(--orange);
+        }
+
+        .priority-LOW {
+            color: var(--green);
+        }
+
+        /* BUTTONS */
+
+        .task-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 15px;
+        }
+
+        .btn {
+            border: none;
+            padding: 9px 13px;
+            border-radius: 7px;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-success {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .btn-warning {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .btn-outline {
+            background: white;
+            border: 1px solid var(--border);
+            color: var(--text);
+        }
+
+        .btn:hover {
+            opacity: .85;
+        }
+
+        /* FEEDBACK */
+
+        .feedback {
+            background: #f8fafc;
+            padding: 17px;
+            border-radius: 10px;
+            border-left: 3px solid var(--primary);
+        }
+
+        .feedback p {
+            font-size: 13px;
+            line-height: 1.7;
+            margin-bottom: 10px;
+        }
+
+        .feedback small {
+            color: var(--muted);
+        }
+
+        .empty {
+            text-align: center;
+            padding: 30px 10px;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .alert {
+            padding: 13px 16px;
+            border-radius: 9px;
+            margin-bottom: 20px;
+            font-size: 13px;
+        }
+
+        .alert-success {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .alert-error {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        @media(max-width: 1050px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media(max-width: 700px) {
+            .sidebar {
+                display: none;
+            }
+
+            .main {
+                padding: 20px 14px;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 10px;
+            }
+
+            .stat-card {
+                padding: 15px;
+            }
+
+            .topbar {
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="app">
+
+    <!-- SIDEBAR -->
+
+    <aside class="sidebar">
+
+        <div class="brand">
+            Track<span>Synk</span>
+        </div>
+
+        <div class="workspace">
+            Employee Workspace ·
+            <span th:text="${dashboard.departmentName}">
+                Department
+            </span>
+        </div>
+
+        <nav class="nav">
+
+            <div class="nav-label">WORKSPACE</div>
+
+            <a href="#overview" class="active">▦ Overview</a>
+
+            <a href="#my-kpis">◈ My KPIs</a>
+
+            <a href="#objectives">◎ Department Objectives</a>
+
+            <a href="#tasks">☷ My Tasks</a>
+
+            <div class="nav-label">ACCOUNT</div>
+
+            <a href="/logout">↪ Logout</a>
+
+        </nav>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+
+    <main class="main">
+
+        <!-- HEADER -->
+
+        <header class="topbar" id="overview">
+
+            <div>
+                <h1>
+                    Good morning,
+                    <span th:text="${dashboard.employeeName}">
+                        Employee
+                    </span>
+                </h1>
+
+                <p class="subtitle">
+                    Here's your performance and responsibilities.
+                </p>
+            </div>
+
+            <div class="profile">
+
+                <div class="avatar">
+                    <span th:text="${#strings.substring(dashboard.employeeName, 0, 1)}">E</span>
+                </div>
+
+                <div>
+                    <div th:text="${dashboard.employeeName}">Employee Name</div>
+                    <small class="subtitle"
+                           th:text="${dashboard.departmentName}">
+                        Department
+                    </small>
+                </div>
+
+            </div>
+
+        </header>
+
+
+        <!-- FLASH MESSAGES -->
+
+        <div th:if="${successMessage != null}"
+             class="alert alert-success"
+             th:text="${successMessage}">
+        </div>
+
+        <div th:if="${errorMessage != null}"
+             class="alert alert-error"
+             th:text="${errorMessage}">
+        </div>
+
+
+        <!-- STATISTICS -->
+
+        <section class="stats-grid">
+
+            <div class="stat-card">
+
+                <div class="stat-title">KPI Performance</div>
+
+                <div class="stat-value">
+                    <span th:text="${dashboard.kpiPerformance}">0</span>%
+                </div>
+
+                <div class="stat-note">Overall performance</div>
+
+            </div>
+
+
+            <div class="stat-card">
+
+                <div class="stat-title">Assigned Tasks</div>
+
+                <div class="stat-value"
+                     th:text="${dashboard.totalTasks}">
+                    0
+                </div>
+
+                <div class="stat-note">Your assigned responsibilities</div>
+
+            </div>
+
+
+            <div class="stat-card">
+
+                <div class="stat-title">Completed Tasks</div>
+
+                <div class="stat-value"
+                     th:text="${dashboard.completedTasks}">
+                    0
+                </div>
+
+                <div class="stat-note">Tasks marked as done</div>
+
+            </div>
+
+
+            <div class="stat-card">
+
+                <div class="stat-title">In Progress</div>
+
+                <div class="stat-value"
+                     th:text="${dashboard.inProgressTasks}">
+                    0
+                </div>
+
+                <div class="stat-note">Currently working on</div>
+
+            </div>
+
+        </section>
+
+
+        <!-- KPI + OBJECTIVES -->
+
+        <section class="content-grid">
+
+            <!-- MY KPIs -->
+
+            <div class="panel" id="my-kpis">
+
+                <div class="panel-header">
+
+                    <h2>My KPI Performance</h2>
+
+                    <a href="#my-kpis" class="view-link">
+                        View All
+                    </a>
+
+                </div>
+
+                <div th:if="${#lists.isEmpty(dashboard.kpis)}"
+                     class="empty">
+                    No KPIs assigned to you yet.
+                </div>
+
+                <div th:each="kpi : ${dashboard.kpis}"
+                     class="kpi-item">
+
+                    <div class="kpi-top">
+
+                        <span class="kpi-name"
+                              th:text="${kpi.kpiName}">
+                            KPI Name
+                        </span>
+
+                        <span class="kpi-value"
+                              th:text="${kpi.progress + '%'}">
+                            0%
+                        </span>
+
+                    </div>
+
+                    <div class="progress-track">
+
+                        <div class="progress-fill"
+                             th:style="|width: ${kpi.progress}%;|">
+                        </div>
+
+                    </div>
+
+                    <div class="kpi-target">
+
+                        <span>
+                            Actual:
+                            <strong th:text="${kpi.actualValue}">0</strong>
+                            <span th:text="${kpi.unit}"></span>
+                        </span>
+
+                        <span>
+                            Target:
+                            <strong th:text="${kpi.targetValue}">0</strong>
+                            <span th:text="${kpi.unit}"></span>
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- DEPARTMENT OBJECTIVES -->
+
+            <div class="panel" id="objectives">
+
+                <div class="panel-header">
+
+                    <h2>Department Objectives</h2>
+
+                </div>
+
+                <div th:if="${#lists.isEmpty(dashboard.departmentObjectives)}"
+                     class="empty">
+                    No department objectives available.
+                </div>
+
+                <div th:each="objective : ${dashboard.departmentObjectives}"
+                     class="objective">
+
+                    <h3 th:text="${objective.title}">
+                        Objective Title
+                    </h3>
+
+                    <p th:text="${objective.description}">
+                        Objective description
+                    </p>
+
+                    <div class="objective-meta">
+
+                        <span th:text="${objective.status}">
+                            ACTIVE
+                        </span>
+
+                        <span> · </span>
+
+                        <span th:text="${objective.progress + '%'}">
+                            0%
+                        </span>
+
+                    </div>
+
+                    <div class="progress-track">
+
+                        <div class="progress-fill"
+                             th:style="|width: ${objective.progress}%;|">
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ASSIGNED TASKS -->
+
+        <section class="panel" id="tasks">
+
+            <div class="panel-header">
+
+                <h2>My Assigned Tasks</h2>
+
+                <span class="subtitle">
+                    Tasks assigned to you by your manager
+                </span>
+
+            </div>
+
+
+            <div th:if="${#lists.isEmpty(dashboard.tasks)}"
+                 class="empty">
+
+                No tasks assigned to you yet.
+
+            </div>
+
+
+            <div class="task-list">
+
+                <div th:each="task : ${dashboard.tasks}"
+                     class="task">
+
+                    <div class="task-top">
+
+                        <div>
+
+                            <h3 th:text="${task.title}">
+                                Task Title
+                            </h3>
+
+                            <p class="task-description"
+                               th:text="${task.description}">
+                                Task description
+                            </p>
+
+                        </div>
+
+
+                        <!-- TASK STATUS -->
+
+                        <span class="badge"
+                              th:classappend="${task.status.name() == 'TODO' ? ' badge-todo' :
+                                               task.status.name() == 'IN_PROGRESS' ? ' badge-progress' :
+                                               task.status.name() == 'BLOCKED' ? ' badge-blocked' :
+                                               task.status.name() == 'DONE' ? ' badge-done' :
+                                               ' badge-cancelled'}"
+                              th:text="${task.status}">
+                            TODO
+                        </span>
+
+                    </div>
+
+
+                    <!-- TASK INFORMATION -->
+
+                    <div class="task-meta">
+
+                        <span>
+                            Due:
+                            <strong th:text="${task.dueDate != null ? #temporals.format(task.dueDate, 'dd MMM yyyy') : 'Not set'}">
+                                Date
+                            </strong>
+                        </span>
+
+                        
+
+                    </div>
+
+
+                    <!-- EMPLOYEE TASK ACTIONS -->
+
+                    <div class="task-actions">
+
+                        <!-- TODO -> IN_PROGRESS -->
+
+                        <form th:if="${task.status.name() == 'TODO'}"
+                              th:action="@{/employee/tasks/{id}/status(id=${task.id})}"
+                              method="post">
+
+                            <input type="hidden"
+                                   name="status"
+                                   value="IN_PROGRESS">
+
+                            <button type="submit"
+                                    class="btn btn-primary">
+                                Start Task
+                            </button>
+
+                        </form>
+
+
+                        <!-- IN_PROGRESS ACTIONS -->
+
+                        <th:block th:if="${task.status.name() == 'IN_PROGRESS'}">
+
+                            <!-- MARK AS DONE -->
+
+                            <form th:action="@{/employee/tasks/{id}/status(id=${task.id})}"
+                                  method="post">
+
+                                <input type="hidden"
+                                       name="status"
+                                       value="DONE">
+
+                                <button type="submit"
+                                        class="btn btn-success"
+                                        onclick="return confirm('Are you sure you have completed this task?')">
+
+                                    ✓ Mark as Done
+
+                                </button>
+
+                            </form>
+
+
+                            <!-- BLOCK TASK -->
+
+                            <form th:action="@{/employee/tasks/{id}/status(id=${task.id})}"
+                                  method="post">
+
+                                <input type="hidden"
+                                       name="status"
+                                       value="BLOCKED">
+
+                                <button type="submit"
+                                        class="btn btn-warning">
+
+                                    Block Task
+
+                                </button>
+
+                            </form>
+
+                        </th:block>
+
+
+                        <!-- BLOCKED -> IN_PROGRESS -->
+
+                        <form th:if="${task.status.name() == 'BLOCKED'}"
+                              th:action="@{/employee/tasks/{id}/status(id=${task.id})}"
+                              method="post">
+
+                            <input type="hidden"
+                                   name="status"
+                                   value="IN_PROGRESS">
+
+                            <button type="submit"
+                                    class="btn btn-primary">
+
+                                Resume Task
+
+                            </button>
+
+                        </form>
+
+
+                        <!-- DONE -->
+
+                        <span th:if="${task.status.name() == 'DONE'}"
+                              class="badge badge-done">
+
+                            ✓ Completed
+
+                        </span>
+
+
+                        <!-- CANCELLED -->
+
+                        <span th:if="${task.status.name() == 'CANCELLED'}"
+                              class="badge badge-cancelled">
+
+                            Cancelled
+
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- MANAGER FEEDBACK -->
+
+        <section class="panel">
+
+            <div class="panel-header">
+
+                <h2>Manager Feedback</h2>
+
+            </div>
+
+            <div th:if="${dashboard.latestFeedback != null}"
+                 class="feedback">
+
+                <p th:text="${dashboard.latestFeedback.comment}">
+                    Manager feedback will appear here.
+                </p>
+
+                <small>
+                    From:
+                    <strong th:text="${dashboard.latestFeedback.managerName}">
+                        Manager
+                    </strong>
+
+                    <span> · </span>
+
+                    <span th:text="${dashboard.latestFeedback.date != null
+                        ? #temporals.format(dashboard.latestFeedback.date, 'dd MMM yyyy')
+                        : ''}">
+                    </span>
+                </small>
+
+            </div>
+
+            <div th:if="${dashboard.latestFeedback == null}"
+                 class="empty">
+
+                No feedback available yet.
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+</html>
