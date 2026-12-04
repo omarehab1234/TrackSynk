@@ -80,4 +80,5 @@ public interface TaskRepository extends JpaRepository<Task, UUID> {
         UUID userId,
         TaskStatus status
     );
+
 }

@@ -102,7 +102,11 @@ public class EmployeeDashboardService {
 
                 BigDecimal actualValue = latestValue != null ? latestValue.getValue() : null;
                 BigDecimal targetValue = kpi.getTargetValue();
-                BigDecimal progress = calculateProgress(actualValue, targetValue);
+                BigDecimal progress = calculateProgress(
+                        actualValue,
+                        targetValue,
+                        kpi
+                );
 
                 kpiDTOs.add(new EmployeeKpiDTO(
                         kpi.getId(),
@@ -114,11 +118,11 @@ public class EmployeeDashboardService {
                 ));
 
                 if (progress != null) {
-                    kpiProgressMap.put(kpi.getId(), progress);
-                    totalKpiProgress = totalKpiProgress.add(progress);
-                    measuredKpiCount++;
+                kpiProgressMap.put(kpi.getId(), progress);
+                totalKpiProgress = totalKpiProgress.add(progress);
+                measuredKpiCount++;
                 }
-            }
+        }
 
             // Fetch department objectives
             List<Objective> objectives = objectiveRepository.findDepartmentObjectivesByRole(
@@ -204,44 +208,73 @@ public class EmployeeDashboardService {
         );
     }
 
-    private BigDecimal calculateProgress(
-            BigDecimal actualValue,
-            BigDecimal targetValue
-    ) {
+        private BigDecimal calculateProgress(
+                BigDecimal actualValue,
+                BigDecimal targetValue,
+                KPI kpi
+        ) {
         if (actualValue == null
                 || targetValue == null
-                || targetValue.compareTo(BigDecimal.ZERO) == 0) {
-            return null;
+                || targetValue.compareTo(BigDecimal.ZERO) <= 0) {
+                return BigDecimal.ZERO;
         }
 
-        return actualValue
-                .multiply(BigDecimal.valueOf(100))
-                .divide(targetValue, 2, RoundingMode.HALF_UP);
-    }
+        BigDecimal progress;
 
-    private BigDecimal calculateObjectiveProgress(
-            List<KPI> employeeKpis,
-            Map<UUID, BigDecimal> kpiProgressMap,
-            UUID objectiveId
-    ) {
+        if (kpi.getDirection() == null) {
+                return BigDecimal.ZERO;
+        }
+
+        switch (kpi.getDirection()) {
+
+                case HIGHER_IS_BETTER:
+                progress = actualValue
+                        .multiply(BigDecimal.valueOf(100))
+                        .divide(targetValue, 2, RoundingMode.HALF_UP);
+                break;
+
+                case LOWER_IS_BETTER:
+                if (actualValue.compareTo(BigDecimal.ZERO) == 0) {
+                        progress = BigDecimal.valueOf(100);
+                } else {
+                        progress = targetValue
+                                .multiply(BigDecimal.valueOf(100))
+                                .divide(actualValue, 2, RoundingMode.HALF_UP);
+                }
+                break;
+
+                default:
+                return BigDecimal.ZERO;
+        }
+
+        return progress.min(BigDecimal.valueOf(100));
+        }
+
+        private BigDecimal calculateObjectiveProgress(
+                List<KPI> departmentKpis,
+                Map<UUID, BigDecimal> kpiProgressMap,
+                UUID objectiveId
+        ) {
         BigDecimal totalProgress = BigDecimal.ZERO;
         int count = 0;
 
-        for (KPI kpi : employeeKpis) {
-            if (kpi.getObjective() != null
-                    && kpi.getObjective().getId().equals(objectiveId)) {
+        for (KPI kpi : departmentKpis) {
+
+                if (kpi.getObjective() == null
+                        || !kpi.getObjective().getId().equals(objectiveId)) {
+                continue;
+                }
 
                 BigDecimal progress = kpiProgressMap.get(kpi.getId());
 
                 if (progress != null) {
-                    totalProgress = totalProgress.add(progress);
-                    count++;
+                totalProgress = totalProgress.add(progress);
+                count++;
                 }
-            }
         }
 
         if (count == 0) {
-            return BigDecimal.ZERO;
+                return BigDecimal.ZERO;
         }
 
         return totalProgress.divide(
@@ -249,5 +282,5 @@ public class EmployeeDashboardService {
                 2,
                 RoundingMode.HALF_UP
         );
-    }
+        }
 }

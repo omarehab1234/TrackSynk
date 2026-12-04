@@ -28,6 +28,7 @@ import com.yourapp.repository.TaskRepository;
 import com.yourapp.repository.UserRepository;
 import com.yourapp.security.CustomUserDetails;
 
+import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 
 @Service
@@ -214,5 +215,65 @@ public class TaskService {
                 createdByName,
                 assignees
         );
+    }
+    
+    @Transactional
+    public void updateEmployeeTaskStatus(
+            UUID tenantId,
+            UUID employeeId,
+            UUID taskId,
+            TaskStatus newStatus
+    ) {
+
+        // 1. Validate requested status
+        if (newStatus == null) {
+            throw new IllegalArgumentException(
+                    "Task status cannot be null"
+            );
+        }
+
+        // 2. Fetch task belonging to this tenant
+        // and assigned to this employee
+        Task task = taskRepository
+                .findByIdAndTenantIdAndAssignedUsers_Id(
+                        taskId,
+                        tenantId,
+                        employeeId
+                )
+                .orElseThrow(() ->
+                        new EntityNotFoundException(
+                                "Task not found or not assigned to you"
+                        )
+                );
+
+        // 3. Validate status transition
+        TaskStatus currentStatus = task.getStatus();
+
+        boolean validTransition = switch (currentStatus) {
+
+            case TODO ->
+                    newStatus == TaskStatus.IN_PROGRESS;
+
+            case IN_PROGRESS ->
+                    newStatus == TaskStatus.DONE
+                    || newStatus == TaskStatus.BLOCKED;
+
+            case BLOCKED ->
+                    newStatus == TaskStatus.IN_PROGRESS;
+
+            case DONE, CANCELLED -> false;
+        };
+
+        if (!validTransition) {
+            throw new IllegalStateException(
+                    "Cannot change task status from "
+                    + currentStatus + " to " + newStatus
+            );
+        }
+
+        // 4. Update and save
+        task.setStatus(newStatus);
+
+        taskRepository.save(task);
     }
 }

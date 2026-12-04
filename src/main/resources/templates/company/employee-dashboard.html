@@ -1,4 +1,4 @@
-
+<!--/* my-kpis tasks */-->
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
@@ -410,7 +410,7 @@
             opacity: .85;
         }
 
-        /* FEEDBACK */
+        /* FEEDBACK & ALERTS */
 
         .feedback {
             background: #f8fafc;
@@ -453,6 +453,111 @@
             color: #991b1b;
         }
 
+        /* KPI SUBMISSION FORM */
+
+        .kpi-global-submit {
+            margin-top: 22px;
+            border-top: 1px solid #e2e8f0;
+            padding-top: 18px;
+        }
+
+        .kpi-expand-btn {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 16px;
+            border: 1px solid #c7d2fe;
+            border-radius: 10px;
+            background: #eef2ff;
+            color: #4338ca;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .kpi-expand-btn:hover {
+            background: #e0e7ff;
+        }
+
+        #kpiExpandIcon {
+            font-size: 20px;
+            transition: transform 0.2s;
+        }
+
+        #kpiExpandIcon.rotated {
+            transform: rotate(180deg);
+        }
+
+        .kpi-form-container {
+            margin-top: 16px;
+            padding: 20px;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            background: #f8fafc;
+        }
+
+        .kpi-form-heading h3 {
+            font-size: 16px;
+            color: #1e293b;
+            margin-bottom: 5px;
+        }
+
+        .kpi-form-heading p {
+            font-size: 13px;
+            color: #64748b;
+            margin-bottom: 20px;
+        }
+
+        .kpi-form-container .form-group {
+            margin-bottom: 16px;
+        }
+
+        .kpi-form-container label {
+            display: block;
+            margin-bottom: 7px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #334155;
+        }
+
+        .kpi-form-container input,
+        .kpi-form-container select,
+        .kpi-form-container textarea {
+            width: 100%;
+            padding: 11px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            background: white;
+            font-family: inherit;
+            font-size: 14px;
+        }
+
+        .kpi-form-container input:focus,
+        .kpi-form-container select:focus,
+        .kpi-form-container textarea:focus {
+            outline: none;
+            border-color: #4f46e5;
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+
+        .submit-kpi-btn {
+            width: 100%;
+            padding: 12px;
+            background: #4f46e5;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .submit-kpi-btn:hover {
+            background: #4338ca;
+        }
+
         @media(max-width: 1050px) {
             .stats-grid {
                 grid-template-columns: repeat(2, 1fr);
@@ -493,7 +598,6 @@
 <div class="app">
 
     <!-- SIDEBAR -->
-
     <aside class="sidebar">
 
         <div class="brand">
@@ -502,74 +606,50 @@
 
         <div class="workspace">
             Employee Workspace ·
-            <span th:text="${dashboard.departmentName}">
-                Department
-            </span>
+            <span th:text="${dashboard.departmentName}">Department</span>
         </div>
 
         <nav class="nav">
-
             <div class="nav-label">WORKSPACE</div>
-
             <a href="#overview" class="active">▦ Overview</a>
-
             <a href="#my-kpis">◈ My KPIs</a>
-
             <a href="#objectives">◎ Department Objectives</a>
-
             <a href="#tasks">☷ My Tasks</a>
 
             <div class="nav-label">ACCOUNT</div>
-
             <a href="/logout">↪ Logout</a>
-
         </nav>
 
     </aside>
 
-
     <!-- MAIN CONTENT -->
-
     <main class="main">
 
         <!-- HEADER -->
-
         <header class="topbar" id="overview">
-
             <div>
                 <h1>
                     Good morning,
-                    <span th:text="${dashboard.employeeName}">
-                        Employee
-                    </span>
+                    <span th:text="${dashboard.employeeName}">Employee</span>
                 </h1>
-
                 <p class="subtitle">
                     Here's your performance and responsibilities.
                 </p>
             </div>
 
             <div class="profile">
-
                 <div class="avatar">
-                    <span th:text="${#strings.substring(dashboard.employeeName, 0, 1)}">E</span>
+                    <span th:text="${!#strings.isEmpty(dashboard.employeeName) ? #strings.substring(dashboard.employeeName, 0, 1) : 'E'}">E</span>
                 </div>
 
                 <div>
                     <div th:text="${dashboard.employeeName}">Employee Name</div>
-                    <small class="subtitle"
-                           th:text="${dashboard.departmentName}">
-                        Department
-                    </small>
+                    <small class="subtitle" th:text="${dashboard.departmentName}">Department</small>
                 </div>
-
             </div>
-
         </header>
 
-
         <!-- FLASH MESSAGES -->
-
         <div th:if="${successMessage != null}"
              class="alert alert-success"
              th:text="${successMessage}">
@@ -580,118 +660,63 @@
              th:text="${errorMessage}">
         </div>
 
-
         <!-- STATISTICS -->
-
         <section class="stats-grid">
-
             <div class="stat-card">
-
                 <div class="stat-title">KPI Performance</div>
-
                 <div class="stat-value">
                     <span th:text="${dashboard.kpiPerformance}">0</span>%
                 </div>
-
                 <div class="stat-note">Overall performance</div>
-
             </div>
 
-
             <div class="stat-card">
-
                 <div class="stat-title">Assigned Tasks</div>
-
-                <div class="stat-value"
-                     th:text="${dashboard.totalTasks}">
-                    0
-                </div>
-
+                <div class="stat-value" th:text="${dashboard.totalTasks}">0</div>
                 <div class="stat-note">Your assigned responsibilities</div>
-
             </div>
 
-
             <div class="stat-card">
-
                 <div class="stat-title">Completed Tasks</div>
-
-                <div class="stat-value"
-                     th:text="${dashboard.completedTasks}">
-                    0
-                </div>
-
+                <div class="stat-value" th:text="${dashboard.completedTasks}">0</div>
                 <div class="stat-note">Tasks marked as done</div>
-
             </div>
-
 
             <div class="stat-card">
-
                 <div class="stat-title">In Progress</div>
-
-                <div class="stat-value"
-                     th:text="${dashboard.inProgressTasks}">
-                    0
-                </div>
-
+                <div class="stat-value" th:text="${dashboard.inProgressTasks}">0</div>
                 <div class="stat-note">Currently working on</div>
-
             </div>
-
         </section>
 
-
         <!-- KPI + OBJECTIVES -->
-
         <section class="content-grid">
 
             <!-- MY KPIs -->
-
             <div class="panel" id="my-kpis">
-
                 <div class="panel-header">
-
                     <h2>My KPI Performance</h2>
-
-                    <a href="#my-kpis" class="view-link">
-                        View All
-                    </a>
-
+                    <a href="#my-kpis" class="view-link">View All</a>
                 </div>
 
-                <div th:if="${#lists.isEmpty(dashboard.kpis)}"
-                     class="empty">
+                <!-- KPI LIST -->
+                <div th:if="${#lists.isEmpty(dashboard.kpis)}" class="empty">
                     No KPIs assigned to you yet.
                 </div>
 
-                <div th:each="kpi : ${dashboard.kpis}"
-                     class="kpi-item">
-
+                <div th:each="kpi : ${dashboard.kpis}" class="kpi-item">
                     <div class="kpi-top">
-
-                        <span class="kpi-name"
-                              th:text="${kpi.kpiName}">
-                            KPI Name
-                        </span>
-
-                        <span class="kpi-value"
-                              th:text="${kpi.progress + '%'}">
-                            0%
-                        </span>
-
+                        <span class="kpi-name" th:text="${kpi.kpiName}">KPI Name</span>
+                        <span class="kpi-value" th:text="${kpi.progress + '%'}">0%</span>
                     </div>
 
                     <div class="progress-track">
-
                         <div class="progress-fill"
-                             th:style="|width: ${kpi.progress}%;|">
+                             th:style="|width: ${kpi.progress > 100 ? 100 : kpi.progress}%;|">
                         </div>
-
                     </div>
 
                     <div class="kpi-target">
-
                         <span>
                             Actual:
                             <strong th:text="${kpi.actualValue}">0</strong>
@@ -703,115 +728,133 @@
                             <strong th:text="${kpi.targetValue}">0</strong>
                             <span th:text="${kpi.unit}"></span>
                         </span>
-
                     </div>
-
                 </div>
 
+                <!-- GLOBAL KPI SUBMISSION -->
+                <div th:if="${!#lists.isEmpty(dashboard.kpis)}" class="kpi-global-submit">
+                    <button type="button"
+                            class="kpi-expand-btn"
+                            onclick="toggleKpiForm()">
+                        <span>+ Submit KPI Measurement</span>
+                        <span id="kpiExpandIcon">⌄</span>
+                    </button>
+
+                    <div id="kpiSubmissionForm"
+                         class="kpi-form-container"
+                         style="display: none;">
+
+                        <div class="kpi-form-heading">
+                            <h3>Submit Actual Performance</h3>
+                            <p>Select a KPI and report your latest actual value.</p>
+                        </div>
+
+                        <form id="kpiValueForm"
+                              th:action="@{/employee/kpis/values}"
+                              method="post">
+
+                            <input type="hidden"
+                                   th:if="${_csrf != null}"
+                                   th:name="${_csrf.parameterName}"
+                                   th:value="${_csrf.token}">
+
+                            <!-- KPI SELECTION -->
+                            <div class="form-group">
+                                <label>Select KPI *</label>
+                                <select name="kpiId" required>
+                                    <option value="">-- Select a KPI --</option>
+                                    <option th:each="kpi : ${dashboard.kpis}"
+                                            th:value="${kpi.id}"
+                                            th:text="${kpi.kpiName}">
+                                    </option>
+                                </select>
+                            </div>
+
+                            <!-- ACTUAL VALUE -->
+                            <div class="form-group">
+                                <label>Actual Value *</label>
+                                <input type="number"
+                                       name="value"
+                                       step="0.0001"
+                                       placeholder="Enter actual value"
+                                       required>
+                            </div>
+
+                            <!-- DATE -->
+                            <div class="form-group">
+                                <label>Recording Date *</label>
+                                <input type="date"
+                                       name="recordedAt"
+                                       required>
+                            </div>
+
+                            <!-- COMMENT -->
+                            <div class="form-group">
+                                <label>Comment</label>
+                                <textarea name="comment"
+                                          rows="3"
+                                          maxlength="1000"
+                                          placeholder="Describe your progress or achievement..."></textarea>
+                            </div>
+
+                            <button type="submit" class="submit-kpi-btn">
+                                Submit Measurement
+                            </button>
+                        </form>
+                    </div>
+                </div>
             </div>
 
-
             <!-- DEPARTMENT OBJECTIVES -->
-
             <div class="panel" id="objectives">
-
                 <div class="panel-header">
-
                     <h2>Department Objectives</h2>
-
                 </div>
 
-                <div th:if="${#lists.isEmpty(dashboard.departmentObjectives)}"
-                     class="empty">
+                <div th:if="${#lists.isEmpty(dashboard.departmentObjectives)}" class="empty">
                     No department objectives available.
                 </div>
 
-                <div th:each="objective : ${dashboard.departmentObjectives}"
-                     class="objective">
-
-                    <h3 th:text="${objective.title}">
-                        Objective Title
-                    </h3>
-
-                    <p th:text="${objective.description}">
-                        Objective description
-                    </p>
+                <div th:each="objective : ${dashboard.departmentObjectives}" class="objective">
+                    <h3 th:text="${objective.title}">Objective Title</h3>
+                    <p th:text="${objective.description}">Objective description</p>
 
                     <div class="objective-meta">
-
-                        <span th:text="${objective.status}">
-                            ACTIVE
-                        </span>
-
+                        <span th:text="${objective.status}">ACTIVE</span>
                         <span> · </span>
-
-                        <span th:text="${objective.progress + '%'}">
-                            0%
-                        </span>
-
+                        <span th:text="${objective.progress + '%'}">0%</span>
                     </div>
 
                     <div class="progress-track">
-
                         <div class="progress-fill"
-                             th:style="|width: ${objective.progress}%;|">
+                             th:style="|width: ${objective.progress > 100 ? 100 : objective.progress}%;|">
                         </div>
-
                     </div>
-
                 </div>
-
             </div>
 
         </section>
 
-
         <!-- ASSIGNED TASKS -->
-
         <section class="panel" id="tasks">
-
             <div class="panel-header">
-
                 <h2>My Assigned Tasks</h2>
-
-                <span class="subtitle">
-                    Tasks assigned to you by your manager
-                </span>
-
+                <span class="subtitle">Tasks assigned to you by your manager</span>
             </div>
 
-
-            <div th:if="${#lists.isEmpty(dashboard.tasks)}"
-                 class="empty">
-
+            <div th:if="${#lists.isEmpty(dashboard.tasks)}" class="empty">
                 No tasks assigned to you yet.
-
             </div>
-
 
             <div class="task-list">
-
-                <div th:each="task : ${dashboard.tasks}"
-                     class="task">
-
+                <div th:each="task : ${dashboard.tasks}" class="task">
                     <div class="task-top">
-
                         <div>
-
-                            <h3 th:text="${task.title}">
-                                Task Title
-                            </h3>
-
-                            <p class="task-description"
-                               th:text="${task.description}">
-                                Task description
-                            </p>
-
+                            <h3 th:text="${task.title}">Task Title</h3>
+                            <p class="task-description" th:text="${task.description}">Task description</p>
                         </div>
 
-
                         <!-- TASK STATUS -->
-
                         <span class="badge"
                               th:classappend="${task.status.name() == 'TODO' ? ' badge-todo' :
                                                task.status.name() == 'IN_PROGRESS' ? ' badge-progress' :
@@ -821,145 +864,111 @@
                               th:text="${task.status}">
                             TODO
                         </span>
-
                     </div>
 
-
                     <!-- TASK INFORMATION -->
-
                     <div class="task-meta">
-
                         <span>
                             Due:
                             <strong th:text="${task.dueDate != null ? #temporals.format(task.dueDate, 'dd MMM yyyy') : 'Not set'}">
                                 Date
                             </strong>
                         </span>
-
-                        
-
                     </div>
 
-
                     <!-- EMPLOYEE TASK ACTIONS -->
-
                     <div class="task-actions">
 
                         <!-- TODO -> IN_PROGRESS -->
-
                         <form th:if="${task.status.name() == 'TODO'}"
                               th:action="@{/employee/tasks/{id}/status(id=${task.id})}"
                               method="post">
-
                             <input type="hidden"
-                                   name="status"
-                                   value="IN_PROGRESS">
-
-                            <button type="submit"
-                                    class="btn btn-primary">
+                                   th:if="${_csrf != null}"
+                                   th:name="${_csrf.parameterName}"
+                                   th:value="${_csrf.token}">
+                            <input type="hidden" name="status" value="IN_PROGRESS">
+                            <button type="submit" class="btn btn-primary">
                                 Start Task
                             </button>
-
                         </form>
 
-
                         <!-- IN_PROGRESS ACTIONS -->
-
                         <th:block th:if="${task.status.name() == 'IN_PROGRESS'}">
 
                             <!-- MARK AS DONE -->
-
                             <form th:action="@{/employee/tasks/{id}/status(id=${task.id})}"
                                   method="post">
-
                                 <input type="hidden"
-                                       name="status"
-                                       value="DONE">
-
+                                       th:if="${_csrf != null}"
+                                       th:name="${_csrf.parameterName}"
+                                       th:value="${_csrf.token}">
+                                <input type="hidden" name="status" value="DONE">
                                 <button type="submit"
                                         class="btn btn-success"
                                         onclick="return confirm('Are you sure you have completed this task?')">
-
                                     ✓ Mark as Done
-
                                 </button>
-
                             </form>
 
-
                             <!-- BLOCK TASK -->
-
                             <form th:action="@{/employee/tasks/{id}/status(id=${task.id})}"
                                   method="post">
-
                                 <input type="hidden"
-                                       name="status"
-                                       value="BLOCKED">
-
-                                <button type="submit"
-                                        class="btn btn-warning">
-
+                                       th:if="${_csrf != null}"
+                                       th:name="${_csrf.parameterName}"
+                                       th:value="${_csrf.token}">
+                                <input type="hidden" name="status" value="BLOCKED">
+                                <button type="submit" class="btn btn-warning">
                                     Block Task
-
                                 </button>
-
                             </form>
 
                         </th:block>
 
-
                         <!-- BLOCKED -> IN_PROGRESS -->
-
                         <form th:if="${task.status.name() == 'BLOCKED'}"
                               th:action="@{/employee/tasks/{id}/status(id=${task.id})}"
                               method="post">
-
                             <input type="hidden"
-                                   name="status"
-                                   value="IN_PROGRESS">
-
-                            <button type="submit"
-                                    class="btn btn-primary">
-
+                                   th:if="${_csrf != null}"
+                                   th:name="${_csrf.parameterName}"
+                                   th:value="${_csrf.token}">
+                            <input type="hidden" name="status" value="IN_PROGRESS">
+                            <button type="submit" class="btn btn-primary">
                                 Resume Task
-
                             </button>
-
                         </form>
 
-
                         <!-- DONE -->
-
-                        <span th:if="${task.status.name() == 'DONE'}"
-                              class="badge badge-done">
-
+                        <span th:if="${task.status.name() == 'DONE'}" class="badge badge-done">
                             ✓ Completed
-
                         </span>
 
-
                         <!-- CANCELLED -->
-
-                        <span th:if="${task.status.name() == 'CANCELLED'}"
-                              class="badge badge-cancelled">
-
+                        <span th:if="${task.status.name() == 'CANCELLED'}" class="badge badge-cancelled">
                             Cancelled
-
                         </span>
 
                     </div>
-
                 </div>
-
             </div>
-
         </section>
 
-
-       
     </main>
 
 </div>
 
+<script>
+    function toggleKpiForm() {
+        const form = document.getElementById("kpiSubmissionForm");
+        const icon = document.getElementById("kpiExpandIcon");
+
+        const isHidden = form.style.display === "none";
+
+        form.style.display = isHidden ? "block" : "none";
+        icon.classList.toggle("rotated", isHidden);
+    }
+</script>
 </body>
 </html>
